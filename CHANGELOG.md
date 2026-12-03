@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.112](https://github.com/mudbungie/yog/compare/v0.0.111...v0.0.112) - 2026-12-03
+
+### Changes
+
+- macOS suite: two 'unbindable address' tests assume port 1 is privileged — macOS binds it [bl-b8ef]
+
 ## [0.0.111](https://github.com/mudbungie/yog/compare/v0.0.110...v0.0.111) - 2026-12-03
 
 ### Changes
