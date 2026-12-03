@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.111](https://github.com/mudbungie/yog/compare/v0.0.110...v0.0.111) - 2026-12-03
+
+### Changes
+
+- brazen =0.0.26 + litany =0.0.23: yog's outbound LLM HTTPS offers X25519MLKEM768 first — the embedded adapter leaves rustls' ring provider for aws-lc-rs, and the docs that say two providers are on stop saying it [bl-8cf2]
+
 ## [0.0.110](https://github.com/mudbungie/yog/compare/v0.0.109...v0.0.110) - 2026-12-03
 
 ### Changes
