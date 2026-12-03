@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.110](https://github.com/mudbungie/yog/compare/v0.0.109...v0.0.110) - 2026-12-03
+
+### Changes
+
+- Post-quantum key exchange on the wire: rustls provider ring -> aws-lc-rs (X25519MLKEM768), lift the aws-lc-sys ban [bl-75ca]
+
 ## [0.0.109](https://github.com/mudbungie/yog/compare/v0.0.108...v0.0.109) - 2026-11-24
 
 ### Changes
