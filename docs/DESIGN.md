@@ -8121,7 +8121,7 @@ implementer's; and signing and notarization are acts on a mac by whoever
 publishes.
 
 It is a different thing from the macOS leg §10 already describes.
-`.github/workflows/macos.yml` runs the **suite** on `macos-14` and reports;
+`.github/workflows/macos.yml` runs the **suite** on `macos-26` and reports;
 producing a distributable **artifact** is a second job with a second set of
 questions, and neither implies the other.
 
