@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.113](https://github.com/mudbungie/yog/compare/v0.0.112...v0.0.113) - 2026-12-04
+
+### Changes
+
+- A step that failed every attempt in band is a wound: the transcript says why the conversation stopped (HollowPliers: DNS failure, transcript silent) [bl-6816]
+
 ## [0.0.112](https://github.com/mudbungie/yog/compare/v0.0.111...v0.0.112) - 2026-12-03
 
 ### Changes
