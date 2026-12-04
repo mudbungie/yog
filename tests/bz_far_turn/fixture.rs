@@ -190,7 +190,9 @@ pub fn workspace(home: &Path) -> PathBuf {
     let editor = home.join("editor");
     write_exec::write_exec(
         &editor,
-        "#!/bin/sh\nsed -i 's/^\\( *provider:\\).*/\\1 fix@foot/' \"$1/providers.yaml\"\n",
+        // No `sed -i`: GNU and BSD sed disagree on its argument, and this
+        // suite runs on macOS too.
+        "#!/bin/sh\nset -e\nf=\"$1/providers.yaml\"\nsed 's/^\\( *provider:\\).*/\\1 fix@foot/' \"$f\" > \"$f.new\"\nmv \"$f.new\" \"$f\"\n",
     );
     for (verb, out) in [("new", Stdio::null()), ("config", Stdio::inherit())] {
         let status = yog(home, &[("EDITOR", &editor)])
