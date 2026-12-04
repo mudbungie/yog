@@ -89,11 +89,15 @@ fn a_boot_whose_stated_address_cannot_bind_refuses_and_consumes_nothing() {
     let world = world_under(root.path());
     let dir = crate::wire::material::dir(&world);
     crate::test_support::wire::mint(&dir);
-    // An address no socket can take, so the listener's bind is the thing that
-    // fails — not the mint, whose own refusal is `wire::tests`'.
+    // An address this test already holds, so the listener's bind is the thing
+    // that fails — not the mint, whose own refusal is `wire::tests`'. A held
+    // port refuses on every platform and for every user; a low port does not
+    // (macOS binds one unprivileged).
+    let held = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = held.local_addr().unwrap().to_string();
     std::fs::write(
         dir.join(crate::wire::material::ADDRESS),
-        "256.256.256.256:1\n",
+        format!("{address}\n"),
     )
     .unwrap();
     let state_root = world.yog_state_root();
@@ -104,7 +108,7 @@ fn a_boot_whose_stated_address_cannot_bind_refuses_and_consumes_nothing() {
         .expect("a yog that cannot listen is not a server");
     assert!(refusal.starts_with("wire: "), "{refusal}");
     assert!(
-        refusal.contains("256.256.256.256:1"),
+        refusal.contains(&address),
         "it names the address: {refusal}"
     );
     assert!(

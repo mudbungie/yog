@@ -150,13 +150,17 @@ fn dropping_the_listener_stops_it() {
     seat.ask(&json!({"op": "workspaces"})).expect_err("stopped");
 }
 
-/// An address nothing can bind refuses, naming it.
+/// An address that cannot be bound refuses, naming it. The address is a port
+/// this test already holds: that refuses on every platform and for every user,
+/// where a low port does not (macOS binds one unprivileged).
 #[test]
 fn an_unbindable_address_refuses() {
     let tmp = TempDir::new().expect("tmp");
     mint(tmp.path());
+    let held = std::net::TcpListener::bind("127.0.0.1:0").expect("held");
+    let address = held.local_addr().expect("address").to_string();
     let refusal = Listener::bind(
-        &material(tmp.path(), Role::Server, "256.256.256.256:1"),
+        &material(tmp.path(), Role::Server, &address),
         Arc::new(Echo {
             asked: Arc::new(AtomicUsize::new(0)),
             chunks: 1,
@@ -165,7 +169,7 @@ fn an_unbindable_address_refuses() {
     )
     .err()
     .expect("refused");
-    assert!(refusal.contains("256.256.256.256:1"), "{refusal}");
+    assert!(refusal.contains(&address), "{refusal}");
 }
 
 /// Material that will not build a configuration refuses before anything binds.
