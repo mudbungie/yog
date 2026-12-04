@@ -86,21 +86,22 @@ wildcards = "deny"
 # so `ureq`/`rustls`/`ring`/`webpki-roots` are now load-bearing and the old
 # "no TLS surface at all" adaptation is retired. What survives is the house
 # standard's actual rule: rustls ONLY. OpenSSL (`openssl-sys`) and the system
-# TLS bridge (`native-tls`) stay banned — a C toolchain dependency and a
-# non-portable one, either of which would break the single-binary
+# TLS bridge (`native-tls`) stay banned — a system library linked at build time
+# and a non-portable bridge, either of which would break the single-binary
 # musl/macOS/Windows story rustls preserves.
 #
-# **`aws-lc-sys` joins them (bl-b6fa).** The REMOTE §9.5 wire made `rustls` a
-# DIRECT dependency, and rustls' default features select `aws-lc-rs` — whose
-# `aws-lc-sys` builds C. `Cargo.toml` takes `default-features = false` with
-# `ring` for exactly that reason, but a manifest edit that dropped the flag
-# would pull the C toolchain back in silently and no other gate would say so.
-# Banning the sys crate makes that edit fail here instead, which is where the
-# other two of these live. It matches nothing today, by design.
+# **`aws-lc-sys` was banned beside them from bl-b6fa until 2026-12-03, and is
+# not any more (operator ruling, bl-75ca).** The ban existed because rustls'
+# default features select `aws-lc-rs`, whose `aws-lc-sys` builds C, and yog
+# took the `ring` provider to stay clear of it. It was lifted for post-quantum
+# key exchange: rustls' `ring` provider has none in any version, `aws-lc-rs`
+# has the hybrid `X25519MLKEM768`, and a C compiler at build time is the
+# accepted price. `aws-lc-sys` compiles its own vendored source into the
+# binary and links nothing from the system, so the single-binary story holds —
+# which is what separates it from the two that stay.
 deny = [
     { crate = "openssl-sys" },
     { crate = "native-tls" },
-    { crate = "aws-lc-sys" },
 ]
 
 [sources]

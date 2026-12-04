@@ -5,6 +5,8 @@ use crate::test_support::wire::{material, mint};
 use crate::wire::material::Role;
 use tempfile::TempDir;
 
+mod kx;
+
 /// Provisioned material builds both ends.
 #[test]
 fn provisioned_material_builds_both_ends() {

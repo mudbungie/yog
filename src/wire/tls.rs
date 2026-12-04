@@ -11,11 +11,21 @@
 //!
 //! **The provider is named, never defaulted.** `ServerConfig::builder()` reads a
 //! process-global default and *panics* when none is installed or two are — a
-//! panic path, which prod does not have (AGENTS.md rule 4). Naming `ring`
-//! outright removes the global read and the panic with it, and it is the
-//! provider already in the graph behind `ureq`, so nothing new links.
+//! panic path, which prod does not have (AGENTS.md rule 4). Two ARE compiled
+//! in: this one, and the `ring` provider `ureq` switches on behind brazen.
+//! Naming [`provider`] outright removes the global read and the panic with it.
+//!
+//! **The key exchange is post-quantum first** (bl-75ca, operator ruling
+//! 2026-12-03). The provider is `aws-lc-rs` with rustls' `prefer-post-quantum`
+//! feature, whose default groups lead with the hybrid `X25519MLKEM768` — X25519
+//! and ML-KEM-768 together, so a recorded session stays closed to an attacker
+//! who later breaks either one alone. Plain X25519 is still on the list behind
+//! it, because the server and its clients upgrade separately and either order
+//! must land. Certificates and their signatures are untouched: those are
+//! still classical, and that is a different change.
 
 use super::material::Material;
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::{ClientConfig, RootCertStore, ServerConfig};
@@ -33,7 +43,18 @@ use std::sync::Arc;
 /// optional here so that there is one port and one listener; what a certless
 /// peer may reach is decided there, not here.
 pub fn server_config(m: &Material) -> Result<Arc<ServerConfig>, String> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    server_with(m, provider())
+}
+
+/// The one provider both ends are built from: `aws-lc-rs`, whose default key
+/// exchange groups are `X25519MLKEM768` first and plain X25519 after it.
+pub(crate) fn provider() -> Arc<CryptoProvider> {
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+}
+
+/// [`server_config`] over a given provider — the seam a test uses to stand up
+/// a peer that offers fewer groups than the shipping one does.
+fn server_with(m: &Material, provider: Arc<CryptoProvider>) -> Result<Arc<ServerConfig>, String> {
     let verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(
         Arc::new(anchors(&m.anchors)?),
         Arc::clone(&provider),
@@ -54,7 +75,12 @@ pub fn server_config(m: &Material) -> Result<Arc<ServerConfig>, String> {
 /// A seat's end: verify the server against the same operator CA, and present
 /// the client leaf — the certificate that *is* this client's identity.
 pub fn client_config(m: &Material) -> Result<Arc<ClientConfig>, String> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    client_with(m, provider())
+}
+
+/// [`client_config`] over a given provider, for the same reason as
+/// [`server_with`].
+fn client_with(m: &Material, provider: Arc<CryptoProvider>) -> Result<Arc<ClientConfig>, String> {
     let (chain, key) = identity(&m.chain, &m.key)?;
     let config = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()

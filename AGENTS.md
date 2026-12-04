@@ -107,11 +107,21 @@ recorded verbatim in the rule — read it before assuming a rule is absolute.**
    dependency since bl-b6fa** — approved by operator ruling 2026-08-13 for
    REMOTE §9.5's wire, and cheap because it was already in the graph behind
    `ureq`: the lockfile gained one line, no crate, no license and no advisory.
-   Two conditions came with it and both are load-bearing. `default-features =
-   false` with `ring`, because rustls' defaults select `aws-lc-rs`, whose
-   `aws-lc-sys` builds C — `deny.toml` now bans that sys crate beside the two
-   below so a manifest edit that dropped the flag fails the gate instead of
-   quietly re-acquiring a C toolchain. And **no `tokio` and no `rcgen`**: the
+   Two conditions came with it. The first was **lifted on 2026-12-03 by
+   operator ruling (bl-75ca)**: it read "`default-features = false` with
+   `ring`, because rustls' defaults select `aws-lc-rs`, whose `aws-lc-sys`
+   builds C", and `deny.toml` banned that sys crate to hold it. It fell to
+   **post-quantum key exchange**: rustls' `ring` provider has no post-quantum
+   group in any version, and `aws-lc-rs` has the hybrid `X25519MLKEM768`
+   (X25519 and ML-KEM-768 together). So the wire's provider is now `aws-lc-rs`
+   with rustls' `prefer-post-quantum` feature — both ends offer and prefer the
+   hybrid group and still land with a peer that only has X25519
+   (`src/wire/tls/tests/kx.rs`) — and a C compiler at build time is the
+   accepted price. `aws-lc-sys` compiles its own vendored source into the
+   binary, so nothing is linked from the system and the single static binary
+   survives; that is the difference from the two crates still banned below.
+   Certificates and signatures are untouched and still classical. The second
+   condition stands: **no `tokio` and no `rcgen`**: the
    listener is synchronous `std::net` (rule 8 stays vacuous — do not add tokio
    to satisfy it), and certificates are minted by shelling to `openssl`
    (`src/wire/provision.rs`, the one recipe) rather than by a library yog
@@ -121,13 +131,15 @@ recorded verbatim in the rule — read it before assuming a rule is absolute.**
    anything is dialled. `yog wire-certs` is the same recipe reached by a verb.
    **`ring` is a DIRECT dependency** on the same argument as rustls: the
    offer's code and confirmation word (REMOTE §15.1) want the system random
-   source and SHA-256, both of which `ring` — the provider rustls names above
-   — already ships, so the manifest holds a line and the lockfile a
-   dependency edge: no crate, no license and no advisory.
+   source and SHA-256, both of which `ring` — in the graph behind `ureq`,
+   and the wire's own provider until bl-75ca — already ships, so the manifest
+   holds a line and the lockfile a dependency edge: no crate, no license and
+   no advisory.
    `deny.toml` still bans
-   `openssl-sys` AND `native-tls`, which was always the standard's point — a C
-   toolchain dep and a non-portable system bridge, either of which breaks the
-   single-binary musl/macOS/Windows story rustls keeps. The license allow-list
+   `openssl-sys` AND `native-tls`, which was always the standard's point — a
+   system library linked at build time and a non-portable system bridge,
+   either of which breaks the single-binary musl/macOS/Windows story rustls
+   keeps. The license allow-list
    is exhaustive over the committed `Cargo.lock`; transitive advisories may be
    ignored only with a reason recorded beside the entry, and **`deny.toml` is
    the authority for which ones and why — no advisory, count or rationale is

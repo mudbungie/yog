@@ -109,8 +109,7 @@ pub(crate) fn certless(anchors: &Path, address: &str, request: &[u8]) -> String 
     for anchor in rustls::pki_types::CertificateDer::pem_file_iter(anchors).expect("anchors") {
         roots.add(anchor.expect("anchor")).expect("root");
     }
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
-    let config = rustls::ClientConfig::builder_with_provider(provider)
+    let config = rustls::ClientConfig::builder_with_provider(crate::wire::tls::provider())
         .with_safe_default_protocol_versions()
         .expect("versions")
         .with_root_certificates(roots)

@@ -44,7 +44,14 @@ id is cited, the path to the ruling is not narrated.
    rather than architecture (§9.7): three standing classes, each blocked on
    named work, none on a decision.
 3. **The channel is mTLS**, and the wrapper must be strong enough to leave on
-   the public internet. Both ends authenticate with certificates.
+   the public internet. Both ends authenticate with certificates. **Its key
+   exchange is post-quantum first** *(operator ruling 2026-12-03, bl-75ca)*:
+   both ends offer and prefer the hybrid group `X25519MLKEM768` — X25519 and
+   ML-KEM-768 together, so traffic recorded today stays closed to a later
+   quantum attacker — and fall back to plain X25519 with a peer that has
+   nothing newer, because the server and its clients upgrade separately. The
+   certificates and their signatures are still classical; no fix for those
+   exists yet.
 4. **Bootstrapping is by offer** *(operator ruling 2026-11-11, §15; this
    clause read "explicitly out-of-channel … no enrollment, pairing, or account
    protocol in the channel, ever" until then)*. A new device is offered by an
@@ -5016,7 +5023,8 @@ Four rulings came out of it.
 Landed (bl-b6fa): `src/wire/*` — the framing (§3), the two rustls
 configurations, the server's synchronous accept loop, a seat's transport, the
 material reader, and `yog seat`. `rustls` is a direct dependency by operator
-ruling; **no tokio** (the listener is `std::net` and blocking threads, so
+ruling, and since bl-75ca its provider is `aws-lc-rs` rather than `ring`, for
+the post-quantum key exchange §1 names; **no tokio** (the listener is `std::net` and blocking threads, so
 AGENTS.md rule 8 stays vacuous) and **no rcgen** (§8's make target). Four
 rulings are in §3 and §8 rather than in a ball body: the framing, the
 listener riding the server, the material's home, and the address as one fact.

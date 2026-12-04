@@ -388,23 +388,29 @@ litany = "=0.0.22"
 libc = "0.2"
 notify = "6"
 # The REMOTE §9.5 wire's TLS (bl-b6fa, approved by operator ruling 2026-08-13).
-# Already in the graph transitively behind brazen's `ureq`, so this **adds no
-# crate** — `Cargo.lock` gains one line, yog's own dependency list, and nothing
-# else; `deny.toml` needed no change because no license and no advisory moved.
-# `default-features = false` is load-bearing: rustls' defaults would pull
-# `aws-lc-rs`, a C-toolchain crypto provider, and the single-binary
-# musl/macOS/Windows story is exactly what AGENTS.md rule 6 keeps by banning
-# `openssl-sys` and `native-tls`. `ring` is the provider `ureq` already
-# resolves, so one provider links, and yog names it outright rather than
-# reading the process-global default (which panics when none is installed —
-# rule 4). No `tokio`: the listener is synchronous `std::net` (rule 8 stays
-# vacuous), and no `rcgen`: certificates are the operator's out-of-channel act
-# (REMOTE §1.4), minted by `make wire-certs` shelling to `openssl`.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+# **The provider is `aws-lc-rs`, for post-quantum key exchange (bl-75ca,
+# operator ruling 2026-12-03).** rustls' `ring` provider has no post-quantum
+# group in any version (X25519, P-256 and P-384 only); `aws-lc-rs` has the
+# hybrid `X25519MLKEM768`, and `prefer-post-quantum` puts it FIRST in that
+# provider's default groups, so both ends of the wire offer and prefer it while
+# a peer that only speaks X25519 still lands (`src/wire/tls/tests/kx.rs`).
+# The price is `aws-lc-sys`, which builds C — the ban `deny.toml` held on it
+# since bl-b6fa is lifted for exactly this and for nothing else: `openssl-sys`
+# and `native-tls` stay banned. `default-features = false` now only keeps the
+# feature list an explicit statement; it no longer keeps a crate out.
+# yog names the provider outright rather than reading the process-global
+# default, which panics when none is installed OR when two provider features
+# are on (rule 4) — and two ARE on: `ureq`, behind brazen, still switches on
+# rustls' `ring` feature for its own HTTPS. No `tokio`: the listener is
+# synchronous `std::net` (rule 8 stays vacuous), and no `rcgen`: certificates
+# are the operator's out-of-channel act (REMOTE §1.4), minted by
+# `make wire-certs` shelling to `openssl`.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 # The offer's code and confirmation word (REMOTE §15.1, bl-9ea6): the system
-# random source and SHA-256. Named directly for the same reason rustls was —
-# it is the provider rustls above already links, so this **adds no crate**:
-# `Cargo.lock` holds one line under yog's own dependency list and nothing else.
+# random source and SHA-256. Named directly because it is already in the graph
+# — behind `ureq` since bl-75ca moved the wire's own provider off it — so this
+# **adds no crate**: `Cargo.lock` holds one line under yog's own dependency
+# list and nothing else.
 ring = "0.17"
 serde_json = "1"
 thiserror = "2"

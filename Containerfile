@@ -26,9 +26,12 @@
 FROM docker.io/library/rust:1.95.0-alpine3.22@sha256:064dfc925d68d1a63f4fd2871bd7dc6e6ea56692989a487185855d62885d90aa AS build
 
 # `musl-dev` is not optional and not incidental: `rustls` is linked with the
-# `ring` provider (AGENTS.md rule 6 says why `ring` and not `aws-lc-rs`), and
-# ring compiles C. This is the one C toolchain the build needs and the runtime
-# stage carries none of it.
+# `aws-lc-rs` provider (AGENTS.md rule 6 says why: post-quantum key exchange,
+# bl-75ca), whose `aws-lc-sys` compiles C — as does `ring`, still in the graph
+# behind `ureq`. The base image's own `gcc` is the compiler and this is the
+# libc it needs; `aws-lc-sys` builds with the `cc` crate here, so no `cmake`,
+# no NASM and no bindgen. This is the one C toolchain the build needs and the
+# runtime stage carries none of it.
 RUN apk add --no-cache musl-dev
 
 WORKDIR /src
