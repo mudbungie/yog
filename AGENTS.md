@@ -131,10 +131,13 @@ recorded verbatim in the rule — read it before assuming a rule is absolute.**
    anything is dialled. `yog wire-certs` is the same recipe reached by a verb.
    **`ring` is a DIRECT dependency** on the same argument as rustls: the
    offer's code and confirmation word (REMOTE §15.1) want the system random
-   source and SHA-256, both of which `ring` — in the graph behind `ureq`,
-   and the wire's own provider until bl-75ca — already ships, so the manifest
-   holds a line and the lockfile a dependency edge: no crate, no license and
-   no advisory.
+   source and SHA-256, both of which `ring` — then in the graph behind `ureq`,
+   and the wire's own provider until bl-75ca — already shipped, so the manifest
+   held a line and the lockfile a dependency edge: no crate, no license and
+   no advisory. **Since brazen 0.0.26 (bl-8cf2) nothing else pulls it**: the
+   adapter's HTTPS moved to `aws-lc-rs` for the same post-quantum reason, so
+   yog's own line is what keeps the `ring` crate in the build, and rustls'
+   `ring` provider feature is off everywhere.
    `deny.toml` still bans
    `openssl-sys` AND `native-tls`, which was always the standard's point — a
    system library linked at build time and a non-portable system bridge,

@@ -158,7 +158,12 @@ balls = "=0.5.13"
 # claude-session row ask the installed CLI for its version instead of carrying
 # a hand-copied one that rots when the backend raises its floor (bl-ee09, ops
 # bl-048a). litany steps to the same pin in 0.0.16 (below).
-brazen = { version = "=0.0.25", features = ["native-host"] }
+# 0.0.26 (upstream bl-f02a) is the adapter's own HTTPS going post-quantum: it
+# hands `ureq` an explicit `aws-lc-rs` provider with rustls'
+# `prefer-post-quantum`, so every outbound model call offers the hybrid
+# `X25519MLKEM768` first and still lands with an X25519-only peer. rustls'
+# `ring` feature leaves the graph with it (bl-8cf2). yog calls nothing new.
+brazen = { version = "=0.0.26", features = ["native-host"] }
 clap = { version = "4", features = ["derive"] }
 # The embedded agent harness (DESIGN §16.7 W11): the multiplex arm `yog litany
 # <argv…>` reproduces litany's own thin exec binding over `litany::cmd`, and the
@@ -384,7 +389,9 @@ clap = { version = "4", features = ["derive"] }
 # that agent alone, and each step's `meta.json` gains `model_mark`, which rides
 # `steps_view::meta_field` unread like every other grows-only field. yog spends
 # none of the new verb here.
-litany = "=0.0.22"
+# 0.0.23 is litany's brazen pin walking to `=0.0.26` — the parity move for the
+# post-quantum adapter above, and nothing else (bl-8cf2).
+litany = "=0.0.23"
 libc = "0.2"
 notify = "6"
 # The REMOTE §9.5 wire's TLS (bl-b6fa, approved by operator ruling 2026-08-13).
@@ -400,17 +407,21 @@ notify = "6"
 # feature list an explicit statement; it no longer keeps a crate out.
 # yog names the provider outright rather than reading the process-global
 # default, which panics when none is installed OR when two provider features
-# are on (rule 4) — and two ARE on: `ureq`, behind brazen, still switches on
-# rustls' `ring` feature for its own HTTPS. No `tokio`: the listener is
+# are on (rule 4). ONE is on since brazen 0.0.26 (bl-8cf2): the adapter passes
+# `ureq` the same `aws-lc-rs` provider explicitly and rustls' `ring` feature is
+# off, so the default would resolve today — and naming it is still the rule,
+# because a feature another crate switches on must not be able to turn a
+# working boot into a panic. No `tokio`: the listener is
 # synchronous `std::net` (rule 8 stays vacuous), and no `rcgen`: certificates
 # are the operator's out-of-channel act (REMOTE §1.4), minted by
 # `make wire-certs` shelling to `openssl`.
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 # The offer's code and confirmation word (REMOTE §15.1, bl-9ea6): the system
-# random source and SHA-256. Named directly because it is already in the graph
-# — behind `ureq` since bl-75ca moved the wire's own provider off it — so this
-# **adds no crate**: `Cargo.lock` holds one line under yog's own dependency
-# list and nothing else.
+# random source and SHA-256. It was named directly because it was already in
+# the graph and so added no crate. **That stopped being true at brazen 0.0.26
+# (bl-8cf2):** the adapter left rustls' `ring` provider, so this line is now
+# the only thing holding the `ring` crate in the build. It is rustls' provider
+# for nothing — only yog's own two calls reach it.
 ring = "0.17"
 serde_json = "1"
 thiserror = "2"

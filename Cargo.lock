@@ -122,12 +122,13 @@ dependencies = [
 
 [[package]]
 name = "brazen"
-version = "0.0.25"
+version = "0.0.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f27c2f3927cb9b75078bab028134216f4429acd666babf308b59c9a11f6f96d"
+checksum = "995c1775d692364b62106ed276d3f78561f708b1df64e5e45be724d7ec740c4a"
 dependencies = [
  "base64",
  "libc",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -497,9 +498,9 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litany"
-version = "0.0.22"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da7b4388ea3bed4ae1b3805b88c8fcfa8fabf764be78bf7ff71d497eaeab9ca0"
+checksum = "f6a1f86d171e8aae3883a43f34e26682d1926f71b23386ff8f706e928200d592"
 dependencies = [
  "brazen",
  "chrono",
@@ -649,7 +650,6 @@ dependencies = [
  "aws-lc-rs",
  "log",
  "once_cell",
- "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",

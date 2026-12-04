@@ -83,7 +83,7 @@ multiple-versions = "warn"
 wildcards = "deny"
 # TLS stack ban, rustls-only. **Amended by §16.7 W10 (batteries included):**
 # yog is no longer network-free — it embeds brazen, the LLM network adapter,
-# so `ureq`/`rustls`/`ring`/`webpki-roots` are now load-bearing and the old
+# so `ureq`/`rustls`/`aws-lc-rs`/`webpki-roots` are now load-bearing and the old
 # "no TLS surface at all" adaptation is retired. What survives is the house
 # standard's actual rule: rustls ONLY. OpenSSL (`openssl-sys`) and the system
 # TLS bridge (`native-tls`) stay banned — a system library linked at build time

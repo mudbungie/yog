@@ -11,8 +11,9 @@
 //!
 //! **The provider is named, never defaulted.** `ServerConfig::builder()` reads a
 //! process-global default and *panics* when none is installed or two are — a
-//! panic path, which prod does not have (AGENTS.md rule 4). Two ARE compiled
-//! in: this one, and the `ring` provider `ureq` switches on behind brazen.
+//! panic path, which prod does not have (AGENTS.md rule 4). One is compiled in
+//! since brazen 0.0.26 — the adapter names this same provider for `ureq` — but
+//! which features are on is the whole graph's to decide, not this file's.
 //! Naming [`provider`] outright removes the global read and the panic with it.
 //!
 //! **The key exchange is post-quantum first** (bl-75ca, operator ruling
