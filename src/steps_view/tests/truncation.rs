@@ -100,8 +100,11 @@ fn no_other_settled_shape_becomes_the_output_limit_wound() {
     );
     let view = build_aged(ws, AGENT, AgentState::Stopped);
     for step in &view.steps {
-        assert_eq!(step.wound, Wound::None, "step {}", step.seq);
+        assert_ne!(step.wound, Wound::OutputLimit, "step {}", step.seq);
     }
+    // The failed segment never settled (no `meta.json`), which is the
+    // no-response wound since bl-6816 (`super::wound`), not this one.
+    assert!(matches!(view.steps[3].wound, Wound::Spoke(_)));
     assert_eq!(view.steps[3].framing, Framing::Failed);
     assert_eq!(view.steps[4].framing, Framing::Killed);
 }

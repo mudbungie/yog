@@ -25,6 +25,10 @@ const BZ_REFUSAL: &str = "bz: no workspace in this environment — providers, si
 cache belong to a workspace, and there is nothing shared to fall back to. Run this inside a yog \
 workspace, or focus one in yog.";
 
+/// The bl-6816 sighting's in-band words, each of three attempts.
+const DNS: &str = "HTTP transport: io: failed to lookup address information: Temporary failure in \
+name resolution";
+
 #[test]
 fn a_driver_that_wrote_nothing_is_a_wound_not_a_quiet_step() {
     let dir = tempdir().unwrap();
@@ -136,9 +140,60 @@ fn the_wound_carries_the_adapters_own_words_off_the_steps_stderr_log() {
         sentence.contains("no workspace in this environment"),
         "the reason, in words, not a pointer at somewhere to look: {sentence}"
     );
+}
+
+/// bl-6816, from the sighting's own bytes: three attempts, each an in-band
+/// transport `error` then `end`, an empty `stderr.log` and no `meta.json`.
+/// Nothing answered and nothing settled, so it is the no-response wound, and
+/// its words are the event's message — what the agent row's clause says too.
+#[test]
+fn a_step_that_failed_every_attempt_in_band_is_a_wound_in_the_adapters_words() {
+    let dir = tempdir().unwrap();
+    let ws = dir.path();
+    let event = format!(
+        "{{\"type\":\"error\",\"kind\":\"transport\",\"message\":\"{DNS}\",\"provider_detail\":null}}\n{{\"type\":\"end\"}}\n"
+    );
+    let response = event.repeat(3);
+    write_file(ws, "001", "request.json", br#"{"model":"opus"}"#);
+    write_file(ws, "001", "response.json", response.as_bytes());
+    write_file(ws, "001", "stderr.log", b"");
+
+    let view = build_aged(ws, AGENT, AgentState::Stopped);
+    assert_eq!(
+        (view.steps[0].framing, view.steps[0].attempts),
+        (Framing::Failed, 3)
+    );
+    let wound = latest_wound(&view);
+    assert_eq!(wound, Wound::Spoke(DNS.to_owned()));
+    let sentence = wound.banner();
     assert!(
-        sentence.contains("stderr.log"),
-        "where the rest is: {sentence}"
+        sentence.contains(NO_RESPONSE) && sentence.contains(DNS),
+        "{sentence}"
+    );
+    assert!(
+        !sentence.contains("stderr.log"),
+        "a false pointer: {sentence}"
+    );
+    // One derivation: the agent row's `failed: …` clause is the same words.
+    let raw = crate::git_tree::failure(
+        &super::step_dir(ws, "001"),
+        response.as_bytes(),
+        crate::git_tree::settled(response.as_bytes()),
+    );
+    assert_eq!(crate::git_tree::clause(&raw.unwrap()), DNS);
+    // On the wire: the existing class token, and the words as its reason.
+    let row = &crate::steps_view::wire::steps(&view)["rows"][0];
+    assert_eq!(
+        (row["wound"].as_str(), row["wound_reason"].as_str()),
+        (Some("no_response"), Some(DNS))
+    );
+    // A driver still retrying it is a call in flight, not a wound…
+    assert!(!latest_wound(&build_aged(ws, AGENT, AgentState::InFlight)).wounded());
+    // …and a failed step that settled is a step that answered, badly.
+    write_file(ws, "001", "meta.json", b"{}");
+    assert_eq!(
+        latest_wound(&build_aged(ws, AGENT, AgentState::Stopped)),
+        Wound::None
     );
 }
 

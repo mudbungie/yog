@@ -185,3 +185,33 @@ fn the_server_waits_out_the_catch_up_window() {
         "{NO_RESPONSE} — stated once the world has had its say"
     );
 }
+
+/// bl-6816: the adapter **did** speak, in band — every attempt an `error`
+/// event then `end`, a DNS failure three times over — and the step never
+/// settled. Until this it derived no wound, so the transcript ended on the
+/// last tool result while the roster row said why; now the wound is the
+/// no-response class and its reason is the event's own message.
+#[test]
+fn a_step_that_failed_every_attempt_in_band_states_why() {
+    const DNS: &str = "HTTP transport: io: failed to lookup address information: Temporary \
+failure in name resolution";
+    let dir = tempdir().unwrap();
+    let ws = dir.path();
+    let attempt = format!(
+        "{{\"type\":\"error\",\"kind\":\"transport\",\"message\":\"{DNS}\",\"provider_detail\":null}}\n{{\"type\":\"end\"}}\n"
+    );
+    write_step(ws, 1, Some(attempt.repeat(3).as_bytes()), None);
+
+    let view = judged(ws, AgentState::Stopped, after_the_window());
+    assert_eq!(view.steps[0].framing, Framing::Failed);
+    let wound = latest_wound(&view);
+    assert_eq!(wound, Wound::Spoke(DNS.to_owned()));
+    let sentence = wound.banner();
+    assert!(
+        sentence.contains(NO_RESPONSE) && sentence.contains(DNS),
+        "{sentence}"
+    );
+    // A driver still retrying is not a wound, and a young call is not yet one.
+    assert!(!latest_wound(&judged(ws, AgentState::InFlight, after_the_window())).wounded());
+    assert!(!latest_wound(&judged(ws, AgentState::Stopped, just_now())).wounded());
+}

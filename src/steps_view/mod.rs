@@ -249,7 +249,7 @@ fn summarize(workspace: &Path, agent_id: &str, seq: &str) -> StepSummary {
         commit: meta_field(meta.as_ref(), "commit"),
         started_at: meta_field(meta.as_ref(), "started_at"),
         ended_at: meta_field(meta.as_ref(), "ended_at"),
-        wound: wound::read(&step, &response, meta_bytes.is_some(), settled.ending),
+        wound: wound::read(&step, &response, meta_bytes.is_some(), settled),
     }
 }
 

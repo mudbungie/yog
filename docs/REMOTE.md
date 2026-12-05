@@ -6523,6 +6523,13 @@ is this:
   provider row a refusal routed to. The banner a seat paints is a projection of
   those three, and a headless seat runs the same projection — the rule
   `compacted` already states for its counters, on a third shape.
+- **`no_response` covers a step that failed in band, and that took no bump**
+  (bl-6816). A step whose every attempt ended on an `error` event — a DNS
+  failure three times over — and that never settled is a conversation that
+  got no answer, which is the class's meaning; its `wound_reason` is that
+  event's `message`, the words the agent row's `failure` already carried.
+  No key, token or shape moved: a value the wire already allowed now also
+  arrives for a second on-disk shape, so `PROTOCOL` stays where it was.
 - **The steps row spells the same three keys, and one fewer than it did.**
   `auth_failed` was the §8.3 affordance as a boolean beside `auth_row`, and
   `refused` now says exactly what it said. One encoder writes the wound on both

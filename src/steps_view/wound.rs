@@ -1,8 +1,9 @@
 //! The §7.3 **step wound**: what went wrong with one step, said in words where
 //! the step is rendered. Three classes, which is the whole of the vocabulary:
 //!
-//! - **No response** — the driver died before the model produced anything, and
-//!   since bl-55d8, why.
+//! - **No response** — no answer came and the step never settled: the driver
+//!   died before the model produced anything, or every attempt failed in band
+//!   (bl-6816) — and since bl-55d8, why.
 //! - **Output limit** — the model call framed cleanly and the *turn* did not
 //!   end: the request's `max_tokens` ran out mid-utterance (§4.4
 //!   [`Ending::OutputLimit`], bl-fb87). Framing alone paints that step `✔
@@ -28,11 +29,12 @@
 //! The **state** is two observations — the same pair §3.5 already composes for
 //! agent state, nothing stored (§5.1 #13):
 //!
-//! - **Unanswered on disk** — the step's `response.json` carries no bytes
-//!   (absent or zero-length) *and* its `meta.json` is absent. litany writes
+//! - **Unanswered on disk** — the step's `meta.json` is absent *and* its
+//!   `response.json` is either empty (absent or zero-length) or a `Failed`
+//!   tail: every attempt ended on an in-band `error` (bl-6816). litany writes
 //!   `meta.json` only after the model call returns (ARCH §2.3 — its dispatch
-//!   loop short-circuits on the call's own error before `write_meta`), so the
-//!   pair says exactly: the call emitted nothing and the step never settled.
+//!   loop short-circuits on the call's own error before `write_meta`), so
+//!   either shape says exactly: no answer came and the step never settled.
 //! - **Nobody driving** — a live driver's newest step is legitimately
 //!   unanswered for the moments between opening `response.json` and the first
 //!   streamed event, so the wound is claimed only of an agent whose lock is
@@ -42,9 +44,16 @@
 //! observation gates that step alone — an earlier unanswered step is
 //! unambiguous, and stays rendered as the place the conversation died.
 //!
-//! The **reason** is a third read of the same step directory, and it is the
-//! whole of bl-55d8. litany ARCH §2.3 on `stderr.log`, verbatim: *"the adapter
-//! subprocess's stderr, appended once per attempt across the model call.
+//! The **reason** is [`crate::git_tree::failure`]'s answer for the step —
+//! the one home for *why a model call failed*, which the agent row's
+//! `failed: …` clause reads too (bl-6816). For a `Failed` tail it is the
+//! in-band `error` event's message: brazen reached the provider, or tried to,
+//! and said what happened (*"HTTP transport: … name resolution"*). Until
+//! bl-6816 that shape derived no wound at all, so the transcript ended on the
+//! last tool result while the roster row said why. For an empty response it is
+//! the step's `stderr.log`, which is the whole of bl-55d8. litany ARCH §2.3
+//! on `stderr.log`, verbatim: *"the adapter subprocess's stderr, appended
+//! once per attempt across the model call.
 //! **Empty on an ordinary run**: brazen speaks every failure in-band on stdout
 //! (§4.4), so bytes here mean the adapter failed outside that contract — a
 //! startup failure (a malformed brazen config, an unreadable credstore) that
@@ -52,10 +61,11 @@
 //! file is not a hint about the cause — it **is** the cause, in the adapter's
 //! own words, sitting in the step yog is already reading.
 //!
-//! **It is not a new state, and it is not a new stored fact** (bl-55d8): the
-//! predicate is unchanged, the read is gated on it (a healthy step pays
-//! nothing), and the words are re-read from disk every derivation like every
-//! other §5.1 fact.
+//! **It is not a new state, and it is not a new stored fact** (bl-55d8,
+//! bl-6816): the read is gated on the predicate (a healthy step pays
+//! nothing), the words are re-read from disk every derivation like every
+//! other §5.1 fact, and the failed tail is one more shape of the same state
+//! on the wire — `no_response` with `wound_reason`, no new class token.
 //!
 //! **Where it is NOT.** Until bl-55d8 the banner pointed at the ops surface —
 //! *"the driver's own stderr is in the activity trail below"*. For the class
@@ -71,8 +81,13 @@
 
 use std::path::Path;
 
-use crate::git_tree::{AgentState, Ending};
+use crate::git_tree::{Ending, Framing, Settled};
 use crate::login::auth::AuthFailure;
+
+/// The two readings that excuse a newest step (bl-776a), split off on that
+/// seam (bl-6816).
+mod grace;
+pub(super) use grace::{driven, in_flight_window, young};
 
 /// The sentence yog renders at the wound — the §7.3 rendered fact for this
 /// class. Used verbatim beside the Steps row and composed into the §11
@@ -89,10 +104,13 @@ pub const OUTPUT_LIMIT: &str = "output limit ended the turn";
 /// has nothing either.
 const MUTE: &str = "and its stderr.log is empty too — nothing on disk says why";
 
-/// How the banner introduces the captured bytes. It names the **file**, not a
-/// surface, for the §8.3 fallback-grammar reason: an operator who wants more
-/// than the tail must be told where the whole of it lives.
-const SPOKE: &str = "its stderr.log says:";
+/// How the banner introduces the adapter's words. It used to name
+/// `stderr.log` (bl-55d8), which became a false pointer once a failed tail's
+/// `error` event could be the words (bl-6816) — those live in `response.json`
+/// and the `stderr.log` beside them is empty. The class and the words cross
+/// the wire without the file (the bl-015b wire rule), so the sentence names the
+/// speaker, which is true of both, and the step's records say where.
+const SPOKE: &str = "the adapter said:";
 
 /// What the banner adds for the output-limit class: what the operator is
 /// looking at, what survived it, and the two acts that answer it.
@@ -137,8 +155,9 @@ pub enum Wound {
     None,
     /// The driver produced nothing and left no words behind.
     Mute,
-    /// The driver produced nothing, and the adapter said why — the tail of the
-    /// step's `stderr.log`, verbatim.
+    /// The driver produced nothing, and the adapter said why — the in-band
+    /// `error` event's message for a failed tail (bl-6816), or the tail of the
+    /// step's `stderr.log` for an empty one (bl-55d8), verbatim.
     Spoke(String),
     /// The output limit ended the turn (§4.4, bl-fb87). It carries no reason
     /// of its own: the reason IS the class, stated by the canonical finish
@@ -180,109 +199,50 @@ impl Wound {
 
 /// Read one step's wound from its own bytes. The **refusal is asked first**
 /// and its answer is [`crate::login::auth::classify`]'s, unchanged: a provider
-/// that said no settled the step with an error event, so it can never be one
-/// of the unanswered classes below and the two questions are disjoint by
-/// construction rather than by an ordering rule. What `classify` cannot know
+/// that said no settled the step with an error event — the same shape the
+/// unanswered class below reads since bl-6816, so the **order is the rule**:
+/// a refusal is the narrower reading of that shape and carries its own
+/// remedy (§8.3), and every other failed tail falls through to the wider
+/// one. What `classify` cannot know
 /// is the provider **row** — that needs the agent's governing config, one git
 /// read for the whole view — so it answers `Unrouted` here and
 /// `steps_view`'s own `route_auth` upgrades it.
 ///
-/// `response`, `meta_present` and
-/// `ending` are the reads [`summarize`](super::summarize) already made —
-/// `meta_present` is the *existence* of `meta.json`, not its parse, since a
-/// malformed meta still means the step settled, and `ending` is the §4.4
-/// classifier's semantic half off the same response bytes (never a second
-/// walk, §15 Y13).
+/// `response`, `meta_present` and `settled` are the reads
+/// [`summarize`](super::summarize) already made — `meta_present` is the
+/// *existence* of `meta.json`, not its parse, since a malformed meta still
+/// means the step settled, and `settled` is the §4.4 classifier's reading of
+/// the same response bytes (never a second walk, §15 Y13).
 ///
-/// The two classes are disjoint by construction: a step with no response bytes
-/// has no settled tail to read an [`Ending`] out of.
+/// **Unanswered** is a step that never settled (no `meta.json`) and whose
+/// response is either empty or a `Failed` tail — every attempt ended on an
+/// in-band `error` (bl-6816: a DNS failure, three times over). litany writes
+/// `meta.json` only after a call returns, so both shapes say the same thing:
+/// no answer came and nothing was committed. A `Killed` tail *with* bytes is
+/// a mid-stream kill and stays the framing's to say.
 ///
-/// The `stderr.log` read is **gated on the predicate**: an ordinary step pays
-/// one comparison and no syscall, so attaching the reason costs a healthy
-/// conversation nothing. Both bounds on how much is read are borrowed, not
-/// invented — [`crate::opslog::detached::captured`] for how much of a capture
-/// file yog ever reads, [`crate::opslog::rows::stderr_tail`] for how much of a
-/// stderr a *surface* says.
-pub(super) fn read(step: &Path, response: &[u8], meta_present: bool, ending: Ending) -> Wound {
+/// The **reason** is [`crate::git_tree::failure`]'s answer for this step — the
+/// in-band `error` event for a failed tail, the adapter's `stderr.log` tail
+/// for an empty one — said whole by [`crate::git_tree::said`]. The agent
+/// row's `failed: …` is the same function on the latest step, trimmed to a
+/// clause, so the two surfaces cannot say different things. It is **gated on
+/// the predicate**: an ordinary step pays one comparison and no syscall.
+pub(super) fn read(step: &Path, response: &[u8], meta_present: bool, settled: Settled) -> Wound {
     let refusal = crate::login::auth::classify(response);
     if refusal.offered() {
         return Wound::Refused(refusal);
     }
-    if !response.is_empty() || meta_present {
-        return if ending == Ending::OutputLimit {
-            Wound::OutputLimit
-        } else {
-            Wound::None
-        };
+    if settled.ending == Ending::OutputLimit {
+        return Wound::OutputLimit;
     }
-    let captured = crate::opslog::detached::captured(&step.join(super::records::STDERR_FILE));
-    let words = crate::opslog::rows::stderr_tail(captured.trim());
-    if words.is_empty() {
-        Wound::Mute
-    } else {
-        Wound::Spoke(words)
+    let unanswered = response.is_empty() || settled.framing == Framing::Failed;
+    if meta_present || !unanswered {
+        return Wound::None;
     }
-}
-
-/// Is a driver at work on this agent (§3.5)? Then its newest step is allowed
-/// to be unanswered — a model call in flight, not a wound.
-pub(super) fn driven(state: AgentState) -> bool {
-    matches!(state, AgentState::Live | AgentState::InFlight)
-}
-
-/// The **second** reason the newest step's unanswered shape may still be a call
-/// in flight (§7.2, bl-90bf/bl-18e8; judged here since bl-776a): the liveness
-/// half of [`driven`] is younger than its own catch-up latency.
-///
-/// The no-response wound's two halves do not share a clock. Its disk half is
-/// read fresh at every ask; its liveness half rides the last published
-/// snapshot, and a driver *taking* its flock emits no fs event — so for the
-/// whole of [`Cadence::wound_grace`](crate::app::Cadence::wound_grace) after a
-/// call starts, a genuinely-in-flight empty step reads as a wound. A structural
-/// TOCTOU, not a bad classifier, and the fix is time: **a wound is stated only
-/// once the reading that would contradict it has had time to arrive.** The wait
-/// was a render-layer gate with no consumer in this crate and no carrier to a
-/// seat, so every seat either hard-coded a window or flashed the alarm the
-/// grace exists to prevent; spent here, the wound crosses **already-judged**
-/// and a seat holds no period at all.
-///
-/// The anchor is the step's own `request.json` mtime — litany writes it
-/// immediately before invoking the model, so it is that call's start (§5.1 #28,
-/// the stamp `call_start_unix` already reads) and a fact about the world rather
-/// than about any observer's first sight. No stamp means nothing on disk says
-/// the step is young, and the wound stands.
-///
-/// **Only the unanswered classes** ([`Wound::Mute`]/[`Wound::Spoke`]) wait:
-/// they are the two whose truth depends on the stale half. A refusal and an
-/// output limit are settled on disk the instant they are written. Whole
-/// seconds, rounding **down**: the grace bounds how long a healthy call may
-/// look wounded, never how long a real wound is held back. A **zero** grace is
-/// therefore no window at all rather than a special case, and a stamp *ahead*
-/// of the caller's clock reads as an age of zero rather than a negative one —
-/// §7.2's own convention for a derivation stamped after the reader (a clock
-/// wound back, two boxes a second apart), and the conservative arm either
-/// way.
-pub(super) fn in_flight_window(
-    step: &Path,
-    wound: &Wound,
-    now_unix: i64,
-    grace: std::time::Duration,
-) -> bool {
-    matches!(wound, Wound::Mute | Wound::Spoke(_)) && young(step, now_unix, grace)
-}
-
-/// The window on its own, without the wound-class guard above it — the §4.4
-/// framing waits on the same reading for its own reason (bl-ab53). `Killed` is
-/// what a tail with no terminal segment says, and a call in flight has exactly
-/// that tail (§2.9), so the framing's in-flight arm rides the same stale-half
-/// TOCTOU the wound does and is excused by the same seconds.
-///
-/// One clock, one anchor, one home: two spellings of "has this step had time to
-/// be believed" would be two windows to re-tune.
-pub(super) fn young(step: &Path, now_unix: i64, grace: std::time::Duration) -> bool {
-    let grace_secs = i64::try_from(grace.as_secs()).unwrap_or(i64::MAX);
-    crate::git_tree::mtime_unix(&step.join(super::REQUEST_FILE))
-        .is_some_and(|started| now_unix.saturating_sub(started).max(0) < grace_secs)
+    match crate::git_tree::failure(step, response, settled) {
+        Some(raw) => Wound::Spoke(crate::git_tree::said(&raw)),
+        None => Wound::Mute,
+    }
 }
 
 /// The agent's **latest** step's wound — the §11 Altitude-1 banner's input,

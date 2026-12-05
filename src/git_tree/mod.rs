@@ -98,8 +98,9 @@ pub use probe_stack::ProbeStack;
 pub(crate) use project::{file_patch, head_branch, log_marker, numstat, rev_parse};
 pub use state::AgentState;
 // The row's first clause of a failure sentence (bl-9b88) — the §11 list's own
-// bound on how much of `Agent::failure` a glance says.
-pub(crate) use failure::clause;
+// bound on how much of `Agent::failure` a glance says — and the failure itself,
+// with what it says whole, for the §7.3 wound's reason (bl-6816).
+pub(crate) use failure::{clause, failure, said};
 // The live-tail fold and the file it folds, shared with the §7.2 follower
 // (`app::live`) so the JSONL delta parser is never duplicated (§15 Y12:
 // "reuse the streaming fold — do NOT duplicate the JSONL parser").
@@ -124,7 +125,7 @@ pub use tool_event::ToolEvent;
 // reads the raw framing (a public classification it surfaces per step) plus
 // the completed-segment count. The two folds stay crate-internal.
 pub use terminal::Framing;
-pub(crate) use terminal::{Ending, error_text, segment_count, settled};
+pub(crate) use terminal::{Ending, Settled, error_text, segment_count, settled};
 
 /// The bare workspace repository dir (ARCH §2.2). Mirrors
 /// `src/workspace::REPO_DIR` in the harness; the duplicate constant keeps

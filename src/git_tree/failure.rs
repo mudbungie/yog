@@ -32,6 +32,13 @@
 //! codes and reason phrases included — and the §11 row says only
 //! [`clause`]. Storing the clause and re-deriving the flag from it would
 //! narrow the heuristic's input to whatever survived the trim.
+//!
+//! **The §7.3 no-response wound reads its reason here too** (bl-6816). A step
+//! that failed every attempt in band and never settled is that wound, and its
+//! words are this function's answer for that step, said by [`said`] — the
+//! same projection [`clause`] trims for a row. Two readings of one call's
+//! failure would be two answers to one question, and they drifted once: the
+//! row said *HTTP transport: … name resolution* while the wound said nothing.
 
 use std::path::Path;
 
@@ -51,7 +58,7 @@ const CLAUSE_CAP: usize = 120;
 /// `step` is the latest step's directory and `response` its already-read
 /// bytes; `settled` is the §4.4 reading of those same bytes, so nothing here
 /// walks them twice.
-pub(super) fn failure(step: &Path, response: &[u8], settled: Settled) -> Option<String> {
+pub(crate) fn failure(step: &Path, response: &[u8], settled: Settled) -> Option<String> {
     match settled.framing {
         // In band: the error event, exactly as `login::auth` has always scanned it.
         Framing::Failed => error_text(response),
@@ -77,13 +84,20 @@ pub(super) fn failure(step: &Path, response: &[u8], settled: Settled) -> Option<
 /// capped at [`CLAUSE_CAP`] characters, on the §11 row preview's own
 /// discipline.
 pub(crate) fn clause(raw: &str) -> String {
-    let said = message_of(raw).unwrap_or_else(|| raw.to_string());
     elide(
-        said.lines()
+        said(raw)
+            .lines()
             .find(|line| !line.trim().is_empty())
             .unwrap_or("")
             .trim(),
     )
+}
+
+/// What a failure **says**, whole: the provider's `message` when the evidence
+/// is a JSON error event carrying one, else the evidence itself. [`clause`] is
+/// this, trimmed to a row; the §7.3 wound is this, untrimmed (bl-6816).
+pub(crate) fn said(raw: &str) -> String {
+    message_of(raw).unwrap_or_else(|| raw.to_string())
 }
 
 /// `line` within [`CLAUSE_CAP`], **marked when it was cut** (bl-8550).
