@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.114](https://github.com/mudbungie/yog/compare/v0.0.113...v0.0.114) - 2026-12-07
+
+### Changes
+
+- update Cargo.lock dependencies
+
 ## [0.0.113](https://github.com/mudbungie/yog/compare/v0.0.112...v0.0.113) - 2026-12-04
 
 ### Changes
