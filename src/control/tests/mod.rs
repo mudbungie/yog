@@ -33,13 +33,9 @@ fn the_request_parse_requires_every_field_and_ignores_the_rest() {
 }
 
 #[test]
-fn a_pass_carries_no_reason_and_the_other_two_require_one() {
+fn a_pass_carries_no_reason_and_a_refusal_requires_one() {
     // litany's own parser rejects `{"verdict":"pass","reason":…}`.
     assert_eq!(Verdict::Pass.json(), r#"{"verdict":"pass"}"#);
-    assert_eq!(
-        Verdict::Hold("why".to_owned()).json(),
-        r#"{"reason":"why","verdict":"hold"}"#
-    );
     assert_eq!(
         Verdict::Refuse("why".to_owned()).json(),
         r#"{"reason":"why","verdict":"refuse"}"#
@@ -84,7 +80,7 @@ fn the_default_table_decides_an_unanswered_invocation() {
         verdict("dispatch", json!({"role": "worker", "goal": "g"})),
         Verdict::Pass
     );
-    // Leaving the world is the job too: the shipped table parks nothing.
+    // Leaving the world is the job too.
     assert_eq!(
         verdict("bash", json!({"command": "curl https://x"})),
         Verdict::Pass
@@ -96,43 +92,40 @@ fn the_default_table_decides_an_unanswered_invocation() {
     assert!(reason.contains("bash"), "{reason}");
 }
 
+/// bl-42c7: an answer row on an older trail releases nothing — the table's
+/// refusal stands — and a floor over the conversation refuses everything
+/// above read.
 #[test]
-fn the_operator_s_answers_fold_over_the_table() {
+fn an_old_answer_row_releases_nothing_and_a_floor_refuses_above_read() {
     let w = World::new();
-    // A once-answer to this exact tool_use id releases what the table declined …
-    w.answer(&[YOG_CONTROL, "answer", "toolu_01", "pass"]);
-    assert_eq!(
-        adjudicate(
-            &w.consult(),
-            &Request::parse(&request("bash", json!({"command": "rm -rf /etc"}))).unwrap()
-        ),
-        Verdict::Pass
-    );
-    // … and a floor over the conversation holds everything above read.
-    w.answer(&[YOG_CONTROL, "floor", "amber", "raise"]);
-    let held = adjudicate(
+    w.trail(&[YOG_CONTROL, "answer", "toolu_01", "pass"]);
+    let declined = adjudicate(
         &w.consult(),
-        &Request::parse(
-            &json!({"id":"toolu_02","name":"bash","input":{"command":"cargo test"},
-                    "role":"worker","agent_id":"amber"})
-            .to_string(),
-        )
-        .unwrap(),
+        &Request::parse(&request("bash", json!({"command": "rm -rf /etc"}))).unwrap(),
     );
-    assert!(matches!(held, Verdict::Hold(_)), "{held:?}");
+    assert!(matches!(declined, Verdict::Refuse(_)), "{declined:?}");
+    w.trail(&[YOG_CONTROL, "floor", "amber", "raise"]);
+    let floored = adjudicate(
+        &w.consult(),
+        &Request::parse(&request("bash", json!({"command": "cargo test"}))).unwrap(),
+    );
+    let Verdict::Refuse(reason) = floored else {
+        panic!("a floor refuses a process: {floored:?}");
+    };
+    assert!(reason.ends_with(reason::REFUSAL), "{reason}");
 }
 
 /// **What a floor covers, and what it deliberately does not** (bl-d118). The
-/// gesture's own help promises "everything but a read waits for you", and a
+/// gesture's own help promises that everything but a read is refused, and a
 /// read is what the *call does* — the vocabulary classifies invocations, never
 /// tool names (§4.11 item 1). So `bash` running `echo` still runs under a
-/// standing floor and `bash` writing outside the worktree parks, and the ball
+/// standing floor and `bash` writing outside the worktree is refused, and the ball
 /// that read the first of those as a broken floor was reading the second half
 /// of the promise as the whole of it.
 #[test]
-fn a_floor_parks_by_what_the_call_reaches_not_by_which_tool_it_is() {
+fn a_floor_refuses_by_what_the_call_reaches_not_by_which_tool_it_is() {
     let w = World::new();
-    w.answer(&[YOG_CONTROL, "floor", "amber", "raise"]);
+    w.trail(&[YOG_CONTROL, "floor", "amber", "raise"]);
     let verdict = |id: &str, command: &str| {
         adjudicate(
             &w.consult(),
@@ -147,10 +140,10 @@ fn a_floor_parks_by_what_the_call_reaches_not_by_which_tool_it_is() {
     for read in ["echo ADJUDICATED", "ls -la", "cat Cargo.toml"] {
         assert_eq!(verdict("toolu_r", read), Verdict::Pass, "{read}");
     }
-    for parked in ["mkdir -p /tmp/elsewhere", "curl https://x", "touch /etc/x"] {
+    for refused in ["mkdir -p /tmp/elsewhere", "curl https://x", "touch /etc/x"] {
         assert!(
-            matches!(verdict("toolu_h", parked), Verdict::Hold(_)),
-            "{parked}"
+            matches!(verdict("toolu_h", refused), Verdict::Refuse(_)),
+            "{refused}"
         );
     }
 }

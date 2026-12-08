@@ -67,15 +67,6 @@ pub(super) fn surface() -> Vec<Gesture> {
             reason: "it is rewriting an unrelated crate".into(),
         })),
     ];
-    // The §8.6 capability answer, one envelope per verdict and scope — the
-    // vocabulary is the control's own, so every pairing spells and reads back.
-    for answer in super::super::control::answers() {
-        out.push(Gesture::Act(Action::AnswerHold {
-            workspace: "ws".into(),
-            agent: "c-1".into(),
-            answer,
-        }));
-    }
     out.push(Gesture::Act(Action::Ack));
     out.push(Gesture::Act(Action::MarkSeen {
         workspace: "ws".into(),

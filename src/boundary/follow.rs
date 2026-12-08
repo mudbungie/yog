@@ -79,7 +79,6 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::control::hold::Held;
 use crate::git_tree::{AgentState, Stream, latest_response_path};
 use crate::state::SnapshotCell;
 
@@ -177,20 +176,14 @@ impl Follow {
         }
     }
 
-    /// What the published derivation says this conversation is doing, and what
-    /// it is waiting on. **One look, two facts** — a hold is not a state, it is
-    /// what a quiescent branch is quiescent *for*, and reading them apart would
-    /// let one look answer about two moments.
+    /// What the published derivation says this conversation is doing.
     ///
     /// Read per look rather than carried, for the module doc's reason: a read
     /// that deliberately outlives its request cannot be gated on a snapshot
     /// frozen at connect.
-    fn standing(&self) -> (AgentState, Option<Held>) {
+    fn standing(&self) -> AgentState {
         let snap = crate::state::latest_snapshot(&self.cell);
-        (
-            inspector::state_of(&snap, &self.ws, &self.agent),
-            inspector::held_of(&snap, &self.ws, &self.agent),
-        )
+        inspector::state_of(&snap, &self.ws, &self.agent)
     }
 
     /// **One look at the world, taken now.** Public to the crate because it is
@@ -206,13 +199,8 @@ impl Follow {
     /// only it opens the prose half: between the calls of one step the response
     /// file is settled and the committed transcript already carries it.
     pub(crate) fn poll(&mut self) -> Frame {
-        let (standing, parked) = self.standing();
-        let driving = matches!(standing, AgentState::Live | AgentState::InFlight);
-        // **A hold is not rest** (bl-58bb): the step has not committed, and
-        // what it is waiting for is the operator watching this very lane. So a
-        // parked conversation is followed on exactly the terms a driven one is
-        // — the stream is opened for it and it is never the end of one.
-        let live = driving || parked.is_some();
+        let standing = self.standing();
+        let live = matches!(standing, AgentState::Live | AgentState::InFlight);
         let now = latest_response_path(&self.ws, &self.agent);
         let step = now.as_deref().and_then(Path::parent).map(Path::to_path_buf);
         // The step advancing — or the tree going away — is this stream ending,
@@ -242,8 +230,6 @@ impl Follow {
         // file rather than on a cadence of its own — and it outlives the call,
         // which is why it is not inside the branch above.
         self.pending_tools.extend(self.window.look(&step_dir));
-        self.pending_tools
-            .extend(parked.as_ref().and_then(|held| self.window.parked(held)));
         // The final bytes come out before the close: a step that committed
         // between two looks still wrote what it wrote.
         if self.pending != Stream::default() || !self.pending_tools.is_empty() {

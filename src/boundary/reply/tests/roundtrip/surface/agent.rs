@@ -43,14 +43,8 @@ pub(super) fn agent() -> Vec<Reply> {
                 AgentMark::Notified,
                 AgentMark::BudgetExhausted,
                 AgentMark::Conflicted,
-                AgentMark::Held,
                 AgentMark::Abandoned,
             ],
-            held: Some(crate::control::hold::Held {
-                tool_use_id: "toolu_1".to_owned(),
-                tool: "Bash".to_owned(),
-                reason: "unconfined".to_owned(),
-            }),
             flight: Some(Flight::Tools),
             present: true,
             nudgeable: false,
@@ -102,7 +96,6 @@ pub(super) fn agent() -> Vec<Reply> {
             // sentence, not only the class.
             failure: Some("no credential for provider row \"work\"".to_owned()),
             marks: vec![],
-            held: None,
             flight: None,
             present: false,
             nudgeable: false,

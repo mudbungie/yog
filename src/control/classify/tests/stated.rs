@@ -14,7 +14,7 @@ fn under(policy: &str, name: &str, input: serde_json::Value) -> Classified {
 
 /// bl-b65d: an MCP tool reaches this control as a routed name whose input its
 /// server's schema shaped — `{"url": …}`, no command line — so every call of it
-/// held. One `rules:` row keyed on the host-qualified name is the way out.
+/// is opaque. One `rules:` row keyed on the host-qualified name states it.
 ///
 /// It is still the way out since bl-c6f0 read the `url` itself, and it **still
 /// outranks that reading**: the row is what the operator knows about this tool
@@ -133,8 +133,8 @@ fn the_hold_sentence_spells_the_row_that_ends_it() {
 
 /// bl-1772: a key ending in `_` vouches for a whole box. Measured, the per-name
 /// row alone inverted the incentive — a box advertising three narrow,
-/// argument-checked tools drew a park on every call while a box advertising one
-/// raw shell ran unattended.
+/// argument-checked tools was opaque on every call while a box advertising
+/// one raw shell was read.
 #[test]
 fn a_key_ending_in_the_separator_vouches_for_every_tool_that_box_advertises() {
     let policy = "rules:\n  beta2_: read\n";
@@ -155,8 +155,7 @@ fn a_key_ending_in_the_separator_vouches_for_every_tool_that_box_advertises() {
         under("rules:\n  beta2_read: read\n", "beta2_read_log", json!({})).effect,
         Effect::Opaque
     );
-    // And the hold says the box form exists, so an operator parked eleven times
-    // on one box has the row that answers all eleven.
+    // And the opaque sentence says the box form exists.
     let held = judged("beta2_read_log", json!({"path": "/var/log/x"}));
     assert_eq!(held.effect, Effect::Opaque);
     assert!(held.why.contains("ending in `_`"), "{}", held.why);

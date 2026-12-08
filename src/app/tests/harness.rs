@@ -171,7 +171,6 @@ pub(crate) fn agent(id: &str, state: AgentState) -> Agent {
         budget_oid: None,
         abandoned_oid: None,
         notify_oid: None,
-        held: None,
         goal_ball: None,
         name: None,
         title: None,

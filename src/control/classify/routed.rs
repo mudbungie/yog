@@ -17,14 +17,14 @@
 //!    [`OpenWorld`](Effect::OpenWorld)** — the class whose meaning is network
 //!    reach (bl-c6f0). The same reading as item 1, on the other operand a
 //!    routed schema carries.
-//! 4. **Otherwise [`Opaque`](Effect::Opaque)**, which the shipped table holds.
-//!    A tool whose reach this control cannot read is parked for the operator,
-//!    never passed.
+//! 4. **Otherwise [`Opaque`](Effect::Opaque)**: this control cannot read the
+//!    tool's reach. The shipped table passes the class (bl-42c7 — it held
+//!    while there was a hold); a workspace may close it.
 //!
 //! **The row is how a nameable tool stops being opaque** (bl-b65d). An MCP tool
 //! reaches this control as a routed name with an input shaped by its server's
 //! schema — `box2_fetch {"url": …}` — so there is no command line to read and
-//! (before item 3) every call of it held. The way out is a `rules:` row keyed
+//! (before item 3) every call of it was opaque. The way out is a `rules:` row keyed
 //! on the whole host-qualified name:
 //!
 //! ```yaml
@@ -43,10 +43,9 @@
 //! where there is no line to read. It is a class the operator states,
 //! adjudicated per invocation, never a name allowed (bl-7fc8 stands).
 //!
-//! **The hold says so.** The opaque sentence names the row to write, spelled
-//! with the actual name and the class words the file accepts, because a park
-//! whose remedy the operator has to go and find is a park they answer by
-//! reflex — the `NOT_A_REMEDY` discipline of bl-68e1, from the other direction.
+//! **The sentence says so.** The opaque sentence names the row to write,
+//! spelled with the actual name and the class words the file accepts — the
+//! `NOT_A_REMEDY` discipline of bl-68e1, from the other direction.
 //!
 //! **Why the old answer was backwards.** The arm this replaces was
 //! `other => OpenWorld`, and the shipped table passes open-world — so
@@ -177,14 +176,14 @@ fn names_address(input: &Value, key: &str) -> bool {
     }
 }
 
-/// The hold for a name whose reach this control could not read at all, spelling
-/// the row that would end it (bl-b65d).
+/// The class for a name whose reach this control could not read at all,
+/// spelling the row that would state it (bl-b65d).
 fn opaque(request: &Request) -> Classified {
     Classified::new(
         Effect::Opaque,
         format!(
             "{name} is not a tool this control implements and its input carries no command \
-             line, so what it reaches cannot be read — held rather than passed. To state what \
+             line, so what it reaches cannot be read. To state what \
              it reaches, add a `rules:` row to this workspace's {CAPABILITY_YAML}: \
              `{name}: <class>`, where <class> is one of {classes}; a key ending in `_` \
              states it for every tool one box advertises",

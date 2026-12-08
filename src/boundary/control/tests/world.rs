@@ -1,6 +1,6 @@
-//! The world every beat in this directory answers a park inside: a bare
-//! workspace repo the hold mark and the capability policy are written into, and
-//! a state root the control's own row lands in.
+//! The world every beat in this directory acts inside: a bare workspace repo
+//! the capability policy is written into, and a state root the control's own
+//! row lands in.
 
 use crate::boundary::dispatch::Deps;
 use crate::boundary::tests::snapshot;
@@ -16,8 +16,7 @@ use tempfile::{TempDir, tempdir};
 /// through an enumeration.
 pub(super) const AGENT: &str = "20260101T000000Z-a1";
 
-/// A world with a bare workspace repo the mark can be written into, and a
-/// state root the row lands in.
+/// A world with a bare workspace repo and a state root the row lands in.
 pub(super) struct World {
     pub(super) dir: TempDir,
 }
@@ -75,34 +74,6 @@ impl World {
     pub(super) fn repo(&self) {
         std::fs::create_dir_all(self.workspace().join("repo.git")).unwrap();
         self.git(&["init", "--bare", "-q"]);
-    }
-
-    /// Park `agent` on `tool_use`, exactly as litany's seam does.
-    pub(super) fn park(&self, agent: &str, tool_use: &str) {
-        // The reason is the sentence yog itself writes into the mark, class
-        // clause and all — a widened answer reads its class back out of it.
-        self.park_as(
-            agent,
-            tool_use,
-            "bash",
-            "bash {\"command\":\"curl x\"} classified open-world (`curl` reaches the network)",
-        );
-    }
-
-    /// The same park, spelling the tool and the control's own sentence.
-    pub(super) fn park_as(&self, agent: &str, tool_use: &str, tool: &str, reason: &str) {
-        let staged = self.dir.path().join("mark.json");
-        let blob = serde_json::json!({
-            "tool_use_id": tool_use, "tool": tool, "reason": reason,
-        });
-        std::fs::write(&staged, blob.to_string()).unwrap();
-        let hashed = self.git(&["hash-object", "-w", "--", &staged.to_string_lossy()]);
-        let oid = String::from_utf8_lossy(&hashed.stdout).trim().to_owned();
-        self.git(&[
-            "update-ref",
-            &format!("refs/litany/held/{agent}"),
-            oid.as_str(),
-        ]);
     }
 
     /// Commit `capability.yaml` onto `config/default`.

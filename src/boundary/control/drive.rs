@@ -1,6 +1,6 @@
-//! **The releasing drive** (§8.6, §8.2): `litany advance <ws> <agent>`, fired
-//! detached. Two callers, one body (bl-9bef) — the capability answer's release
-//! and the operator's own nudge — so a driver launch has one home.
+//! **The detached drive** (§8.2): `litany advance <ws> <agent>`, the
+//! operator's own nudge (bl-9bef) — its own file so a driver launch has one
+//! home.
 
 use std::path::Path;
 
@@ -9,8 +9,7 @@ use crate::opslog::{self, DETACHED_EXIT, OpEntry, Origin};
 use super::super::dispatch::Deps;
 
 // litany's re-drive verb — `litany advance <ws> <agent>` (its ARCH §6): one
-// hop of the workflow chain, which re-enters the tool window under the mark
-// and re-consults the control. That re-consult *is* the release. The token is
+// hop of the workflow chain. The token is
 // `opslog::launch`'s since bl-b95e — the launch writes it into `ops.jsonl` and
 // the §8.1 verdict reads it back out, so the join has one home.
 use opslog::launch::ADVANCE;

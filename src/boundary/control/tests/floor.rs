@@ -6,8 +6,9 @@ use super::{AGENT, World};
 use crate::boundary::control::set_floor;
 use crate::boundary::reply::Reply;
 use crate::control::classify::Effect;
-use crate::control::judge::{Answers, Ruling};
+use crate::control::judge::{Floors, Ruling};
 use crate::control::policy::Policy;
+use crate::control::wire::Request;
 use crate::opslog::tail;
 use std::path::PathBuf;
 
@@ -21,14 +22,14 @@ const LOOKALIKE: &str = "20260101T000000Z-a10";
 /// The tool is `bash`: the floor's one exemption is the compactor's checkpoint
 /// pair, which is [`judge`](crate::control::judge)'s own case to pin.
 fn ruling(world: &World, agent: &str, effect: Effect) -> Ruling {
-    Answers::fold(&tail(&world.state(), usize::MAX))
-        .ruling(
-            &super::request("toolu_x", "bash", agent),
-            &crate::nav::ws_key(&world.workspace()),
-            effect,
-            &Policy::default(),
-        )
-        .ruling
+    let request = Request {
+        id: "toolu_x".to_owned(),
+        name: "bash".to_owned(),
+        input: serde_json::json!({}),
+        role: "worker".to_owned(),
+        agent_id: agent.to_owned(),
+    };
+    Floors::fold(&tail(&world.state(), usize::MAX)).ruling(&request, effect, &Policy::default())
 }
 
 #[test]
@@ -41,10 +42,10 @@ fn revoking_writes_the_row_the_control_folds_and_drives_nothing() {
     assert_eq!(rows.len(), 1, "a floor is policy, not a drive");
     assert_eq!(rows[0].argv, vec!["yog-control", "floor", AGENT, "raise"]);
 
-    // Everything above a read now waits; a read is still the job.
-    assert_eq!(ruling(&world, AGENT, Effect::TargetWrite), Ruling::Hold);
+    // Everything above a read is now refused; a read is still the job.
+    assert_eq!(ruling(&world, AGENT, Effect::TargetWrite), Ruling::Refuse);
     assert_eq!(ruling(&world, AGENT, Effect::Read), Ruling::Pass);
-    // And a refusal stays a refusal: the floor raises, it never lowers.
+    // And what the table refuses stays refused.
     assert_eq!(ruling(&world, AGENT, Effect::Secret), Ruling::Refuse);
     // A conversation nobody floored is untouched.
     assert_eq!(ruling(&world, "b-1", Effect::TargetWrite), Ruling::Pass);
@@ -56,7 +57,7 @@ fn revoking_writes_the_row_the_control_folds_and_drives_nothing() {
 fn the_floor_stands_over_the_whole_descent() {
     let world = World::new();
     set_floor(&world.deps(), "1000", &world.workspace(), AGENT, true).expect("written");
-    assert_eq!(ruling(&world, CHILD, Effect::Process), Ruling::Hold);
+    assert_eq!(ruling(&world, CHILD, Effect::Process), Ruling::Refuse);
     assert_eq!(
         ruling(&world, LOOKALIKE, Effect::Process),
         Ruling::Pass,
@@ -87,7 +88,7 @@ fn a_child_restored_under_a_floored_parent_is_told_it_is_still_floored() {
     set_floor(&deps, "1000", &world.workspace(), AGENT, true).expect("written");
     let child = set_floor(&deps, "1001", &world.workspace(), CHILD, false);
     assert_eq!(child.expect("written"), Reply::Floored { standing: true });
-    assert_eq!(ruling(&world, CHILD, Effect::TargetWrite), Ruling::Hold);
+    assert_eq!(ruling(&world, CHILD, Effect::TargetWrite), Ruling::Refuse);
 }
 
 /// And through the boundary's own chokepoint, which is the door every seat

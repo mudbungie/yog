@@ -25,7 +25,6 @@ use std::path::Path;
 
 use crate::actions::{nudge_enabled, stop_children_offered, stop_enabled};
 use crate::app::Snapshot;
-use crate::control::hold::Held;
 use crate::git_tree::{Agent, AgentMark, AgentState};
 use crate::nav::convs::{
     Flight, ancestors, conversation_flight, display_name_of, root_of, seats, strip,
@@ -66,13 +65,6 @@ pub struct AgentView {
     /// The `refs/litany/*` marks it wears (§6), in badge order — the derived
     /// badge list, exactly as [`Agent::marks`] folds it.
     pub marks: Vec<AgentMark>,
-    /// The parked invocation itself (§8.6, ARCH §3.3) — the one mark that
-    /// carries a **value** rather than a watermark oid, because a park is not
-    /// acknowledgeable and what the operator needs is what the blob says. The
-    /// [`Held`](AgentMark::Held) badge above is this fact folded; the answer
-    /// controls need the sentence, so both ride, exactly as they do on
-    /// [`Agent`].
-    pub held: Option<Held>,
     /// What is in flight anywhere in its **conversation** (§5.1 #28) — the
     /// header badge's class, `None` at rest.
     pub flight: Option<Flight>,
@@ -198,7 +190,6 @@ pub fn agent(snap: &Snapshot, ui: &UiState, ws: &Path, agent: &str, now_unix: i6
         refused: found.is_some_and(Agent::refused),
         failure: found.and_then(|a| a.failure.as_deref().map(crate::git_tree::clause)),
         marks: found.map(Agent::marks).unwrap_or_default(),
-        held: found.and_then(|a| a.held.clone()),
         present: found.is_some(),
         nudgeable: nudge_enabled(Some(agent), &agents),
         flight: conversation_flight(&agents, &root),

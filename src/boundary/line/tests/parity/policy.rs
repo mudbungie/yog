@@ -1,8 +1,8 @@
 //! The **policy** families' half of the parity table (§8.5): the gestures whose
-//! subject is what an agent may do rather than what it is doing — the §4.11
-//! hold answer and its §4.9 floor, the §4.9 monitor, and the §4.3 armed loop.
+//! subject is what an agent may do rather than what it is doing — the §4.9
+//! floor, the §4.9 monitor, and the §4.3 armed loop.
 //!
-//! Split from [`super`] at §12's cap, on the seam those four share: each is
+//! Split from [`super`] at §12's cap, on the seam those three share: each is
 //! aimed by the seat, each carries only what no seat could supply, and each
 //! reads back as itself from the seat it was spelled at.
 
@@ -12,41 +12,15 @@ use crate::boundary::line::{Context, parse};
 use crate::boundary::{Action, Gesture, Query};
 use crate::monitor::Verb;
 
-/// The §8.6 capability answer: aimed by the seat like `/seen`, and its tail is
-/// the verdict and how far it stands — the held `tool_use` id is derived at
-/// fire time, so there is nothing else a line could carry.
+/// bl-42c7: no call parks, so `/answer` is no verb — the line refuses it as it
+/// refuses any word it does not know.
 #[test]
-fn every_hold_answer_round_trips_and_a_bad_verdict_refuses() {
-    use crate::control::judge::{Answer, Ruling, Scope};
-    for ruling in [Ruling::Pass, Ruling::Hold, Ruling::Refuse] {
-        for scope in [Scope::Call, Scope::Conversation, Scope::Workspace] {
-            rt(Gesture::Act(Action::AnswerHold {
-                workspace: "ws".to_owned(),
-                agent: "c-1".to_owned(),
-                answer: Answer { ruling, scope },
-            }));
-        }
-    }
-    let bad = parse("/answer maybe", &ctx()).expect_err("only the three words");
-    assert!(bad.contains("unknown verdict"), "{bad}");
-    let bare = parse("/answer", &ctx()).expect_err("no default verdict exists");
-    assert!(bare.contains("pass, hold or refuse"), "{bare}");
-    // The scope is a flag, and an unknown one refuses rather than defaulting:
-    // a wide answer read out of a typo is the one mistake a default makes.
-    let scope = parse("/answer pass --scope everywhere", &ctx()).expect_err("three scopes");
-    assert!(scope.contains("unknown scope"), "{scope}");
-    // …and the default is the narrow one, which is what leaving it off means.
-    assert_eq!(
-        parse("/answer pass", &ctx()).expect("the call alone"),
-        Gesture::Act(Action::AnswerHold {
-            workspace: "ws".to_owned(),
-            agent: "c-1".to_owned(),
-            answer: Answer::once(Ruling::Pass),
-        })
-    );
+fn the_retired_answer_verb_is_refused() {
+    let gone = parse("/answer pass", &ctx()).expect_err("nothing is held to answer");
+    assert!(gone.contains("answer"), "{gone}");
 }
 
-/// The §4.9 fifth rung over that same fold: two verbs, aimed by the seat, each
+/// The §4.9 fifth rung: two verbs, aimed by the seat, each
 /// carrying nothing at all — the direction *is* the verb.
 #[test]
 fn the_capability_floor_round_trips_both_ways_and_takes_no_words() {

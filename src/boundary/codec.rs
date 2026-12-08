@@ -107,11 +107,6 @@ fn encode_action(action: &Action) -> Value {
                      "agent": agent, "typed": typed }),
         Action::Monitor(verb) => monitor::encode(verb),
         Action::Fleet(verb) => fleet::encode(verb),
-        Action::AnswerHold {
-            workspace,
-            agent,
-            answer,
-        } => control::encode(workspace, agent, *answer),
         Action::Floor {
             workspace,
             agent,
@@ -212,7 +207,6 @@ pub fn decode(v: &Value) -> Result<Gesture, String> {
         })),
         "arm" | "disarm" | "flag" => monitor::decode(op.as_str(), o),
         fleet::ARM | fleet::DISARM => fleet::decode(op.as_str(), o),
-        "answer" => control::decode(o),
         // The §4.9 fifth rung over the §4.11 fold: the floor's two directions.
         "revoke" | "restore" => control::decode_floor(op.as_str(), o),
         "fork" => fork::decode(o).map(act),

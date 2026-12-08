@@ -46,13 +46,12 @@ pub const SPEND: &[HelpRow] = &[
         summary: "set the world's spend ceiling in USD, or remove it",
         detail: "Writes the one number this whole world's priced spend must stay under, or \
                  deletes it with `off`. At or over it, no new conversation is started anywhere \
-                 and every running one parks at its next tool call — a hold, never a kill, so \
+                 and every running one has its tool calls refused in band — never a kill, so \
                  no uncommitted work is lost — until the number moves. It needs a price table \
                  to mean anything: with none, nothing is bounded. Raising it back over the \
-                 world's spend, or removing it, releases every conversation the ceiling parked, \
-                 and only those — a floor's park or a policy hold is untouched — and the reply \
-                 says how many woke as `released`. A literal 0 is the hard stop that starts \
-                 nothing new. A negative or unreadable figure is refused.",
+                 world's spend, or removing it, lets the next call through; a conversation \
+                 that stopped on the refusal is prompted again. A literal 0 is the hard stop \
+                 that starts nothing new. A negative or unreadable figure is refused.",
         surface: Surface::Control,
     },
 ];

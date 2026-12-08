@@ -68,26 +68,12 @@ fn queue_row(row: &QueueRow) -> Value {
         "preview": row.preview,
         "age_secs": row.age_secs,
         "pending": row.pending,
-        "held": row.held.as_ref().map(held),
-        // The `refused` signal's own words (bl-9b88) — null, not absent, on the
-        // one row encoder that already spells `held` that way.
+        // The `refused` signal's own words (bl-9b88) — null, not absent.
         "failure": row.failure,
         // The flag's own words (§6 rule 7, bl-6f2f), null when nobody raised
-        // one — `held`'s spelling on the row `held` already spells that way.
+        // one.
         "flag": row.flag.as_ref().map(flag),
     })
-}
-
-/// The parked invocation, when the row carries one (§8.6): what is waiting, and
-/// the control's own sentence about it. A reader needs no other call to decide
-/// — which is the point of the reason carrying the input summary and the class.
-/// `scopes` is the list of scope words an answer may take for this hold
-/// (bl-0da6), in the wire's order, computed by the same `Scope::permits` that
-/// will judge the answer: a seat offers exactly these, and never reads the
-/// class out of the sentence to guess them.
-fn held(held: &crate::control::hold::Held) -> Value {
-    json!({ "tool_use": held.tool_use_id, "tool": held.tool, "reason": held.reason,
-            "scopes": held.scopes().iter().map(|s| s.word()).collect::<Vec<&str>>() })
 }
 
 /// The raised flag, when the row carries one (§6 rule 7): when it was raised
@@ -108,7 +94,6 @@ fn signal_token(kind: AttentionKind) -> &'static str {
         AttentionKind::Budget => "budget",
         AttentionKind::Conflicted => "conflicted",
         AttentionKind::Mail => "mail",
-        AttentionKind::Held => "held",
         AttentionKind::Refused => "refused",
         AttentionKind::Truncated => "truncated",
         AttentionKind::Flagged => "flagged",
@@ -116,19 +101,18 @@ fn signal_token(kind: AttentionKind) -> &'static str {
 }
 
 /// The §6 signal table — [`signal_token`]'s other half (bl-7067).
-const SIGNALS: [(&str, AttentionKind); 9] = [
+const SIGNALS: [(&str, AttentionKind); 8] = [
     ("notify", AttentionKind::Notify),
     ("stopped", AttentionKind::Stopped),
     ("budget", AttentionKind::Budget),
     ("conflicted", AttentionKind::Conflicted),
     ("mail", AttentionKind::Mail),
-    ("held", AttentionKind::Held),
     // Rule 2's rest said in the word that is true of it (bl-b43b, bl-ebef) —
     // each stands where `stopped` would, never beside it, and the two are
     // mutually exclusive by construction.
     ("refused", AttentionKind::Refused),
     ("truncated", AttentionKind::Truncated),
-    // §6 rule 7 (bl-6f2f) — the signal-out verb's own word, beside the six
+    // §6 rule 7 (bl-6f2f) — the signal-out verb's own word, beside the five
     // yog derives for itself and the two refinements.
     ("flagged", AttentionKind::Flagged),
 ];
@@ -150,7 +134,6 @@ pub(super) fn queue_row_of(v: &Value) -> Result<QueueRow, String> {
         preview: str_of(o, "preview")?,
         age_secs: i64_of(o, "age_secs")?,
         pending: usize_of(o, "pending")?,
-        held: opt_val(o, "held", held_of)?,
         failure: crate::boundary::codec::fields::opt_str_of(o, "failure")?,
         flag: opt_val(o, "flag", flag_of)?,
     })
@@ -170,16 +153,6 @@ fn flag_of(v: &Value) -> Result<crate::monitor::Flag, String> {
     let o = v.as_object().ok_or("flag: not an object")?;
     Ok(crate::monitor::Flag {
         at: str_of(o, "at")?,
-        reason: str_of(o, "reason")?,
-    })
-}
-
-fn held_of(v: &Value) -> Result<crate::control::hold::Held, String> {
-    use crate::boundary::codec::fields::str_of;
-    let o = v.as_object().ok_or("held: not an object")?;
-    Ok(crate::control::hold::Held {
-        tool_use_id: str_of(o, "tool_use")?,
-        tool: str_of(o, "tool")?,
         reason: str_of(o, "reason")?,
     })
 }

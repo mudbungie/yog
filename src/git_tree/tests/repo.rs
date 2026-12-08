@@ -133,39 +133,6 @@ fn from_repo_surfaces_all_four_mark_oids() {
     }
 }
 
-/// The fifth mark carries a **value** (ARCH §3.3, DESIGN §8.6): the parked
-/// invocation, read off the blob the ref names — and a blob that is not the
-/// shape litany writes is no park at all, never a forged one.
-#[test]
-fn from_repo_reads_the_parked_invocation_off_the_hold_mark() {
-    let fx = Fixture::new();
-    fx.build_agent("20260422T123000Z-hld0", "parked");
-    fx.build_agent("20260422T123000Z-hld1", "mangled");
-    fx.hold_ref(
-        "20260422T123000Z-hld0",
-        r#"{"tool_use_id":"toolu_5","tool":"bash","reason":"open-world (no rule classifies `curl`)"}"#,
-    );
-    fx.hold_ref("20260422T123000Z-hld1", "not the shape litany writes");
-    let tree = GitTree::from_repo(&fx.path).unwrap();
-    let parked = tree
-        .agents
-        .iter()
-        .find(|a| a.agent_id == "20260422T123000Z-hld0")
-        .unwrap();
-    let held = parked.held.as_ref().expect("the park");
-    assert_eq!(held.tool_use_id, "toolu_5");
-    assert_eq!(held.tool, "bash");
-    assert!(held.reason.contains("open-world"));
-    assert!(parked.marks().contains(&crate::git_tree::AgentMark::Held));
-    let mangled = tree
-        .agents
-        .iter()
-        .find(|a| a.agent_id == "20260422T123000Z-hld1")
-        .unwrap();
-    assert_eq!(mangled.held, None);
-    assert!(!mangled.marks().contains(&crate::git_tree::AgentMark::Held));
-}
-
 #[test]
 fn from_repo_marks_only_the_named_agent() {
     // A mark on one agent does not bleed onto a sibling.

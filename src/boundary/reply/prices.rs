@@ -7,14 +7,13 @@
 //! **Rates cross as the decimals the operator quoted** — `15`, `1.5`,
 //! `18.75`, USD per million tokens — read back exactly as written, and the
 //! ceiling as its USD number. `spent` is the world's priced figure in the one
-//! money spelling every carrier shares ([`super::cost`]). Three keys are
+//! money spelling every carrier shares ([`super::cost`]). Two keys are
 //! absent rather than null, each for the reading its absence is: no
-//! `ceiling` is no bound, no `spent` is an unpriced world, and no `released`
-//! is an answer nothing was released by — a read, or a row write.
+//! `ceiling` is no bound, and no `spent` is an unpriced world.
 
 use serde_json::{Map, Value, json};
 
-use crate::boundary::codec::fields::{list_of, opt, str_of, usize_of};
+use crate::boundary::codec::fields::{list_of, str_of};
 use crate::boundary::codec::spend::{rates_of, usd_of};
 use crate::spend::{Ceiling, Cost, PriceRow, decimal};
 
@@ -30,10 +29,6 @@ pub struct PricesView {
     pub ceiling: Ceiling,
     /// The world's priced spend, `None` for an unpriced world.
     pub spent: Option<Cost>,
-    /// How many ceiling-parked conversations a `/ceiling` act drove on —
-    /// `Some` only on that act's receipt, which is the one answer that could
-    /// have released anything.
-    pub released: Option<usize>,
 }
 
 /// The whole answer as one object.
@@ -49,9 +44,6 @@ pub(super) fn reply(view: &PricesView) -> Value {
         map.insert("ceiling".to_owned(), decimal(micro));
     }
     super::cost::opt_cost("spent", view.spent.as_ref(), &mut map);
-    if let Some(released) = view.released {
-        map.insert("released".to_owned(), json!(released));
-    }
     Value::Object(map)
 }
 
@@ -80,7 +72,6 @@ pub(super) fn view_of(o: &Map<String, Value>) -> Result<PricesView, String> {
             None => Ceiling::default(),
         },
         spent: crate::boundary::codec::fields::opt_val(o, "spent", super::cost::cost_of)?,
-        released: opt(o, "released", usize_of)?,
     })
 }
 

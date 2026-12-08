@@ -71,7 +71,6 @@ fn agent(id: &str, tip: &str) -> crate::git_tree::Agent {
         budget_oid: None,
         abandoned_oid: None,
         notify_oid: None,
-        held: None,
         goal_ball: None,
         name: None,
         title: None,

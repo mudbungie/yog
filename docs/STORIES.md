@@ -1292,15 +1292,14 @@ already on screen.
 
 Tests:
 - **S6-T1 attention-predicates** (`stories_s6_t1.rs`): one fixture per §6
-  rule — **six of them, not five**: rule 6 (`held`, a tool invocation parked
-  at the capability boundary, §8.6) landed with S15–S17. Each is asserted
-  true, then false once the matching watermark is written — except rules 5 and
-  6, which stay true across *every* watermark because neither carries
+  rule (rule 6, `held`, is retired, bl-42c7: a hold mark on disk stirs
+  nothing, and the fixture pins that). Each is asserted
+  true, then false once the matching watermark is written — except rule 5,
+  which stays true across *every* watermark because it carries no
   watermark evidence at all (`attention::evidence` names only the four
   oid-bearing marks). Rule 5 self-clears when a driver takes the executor
   lock, which the test stages by holding the agent's inbox directory open —
-  the very fd the §2.11 probe scans `/proc` for; rule 6 clears on an answer,
-  never on an acknowledgement. Rule 2 carries **two** fixtures: the wounded
+  the very fd the §2.11 probe scans `/proc` for. Rule 2 carries **two** fixtures: the wounded
   rest (a failed latest step → `Stopped`), which stirs and clears on its tip
   watermark, and the **clean** one (a complete `response.json` →
   `Quiescent`), which does **not** stir — bl-778e narrowed bl-2194's widening:
@@ -2043,7 +2042,7 @@ Machine state: a workspace with a drone at work and no human at the window.
    enforcement point is litany's own shipped tool-control seam: the workspace's
    `workflow.yaml` names one executable, hands it the `tool_use` block plus the
    calling role and agent id, and reads back `pass` / `refuse` / `hold`,
-   failing closed. yog *is* that executable — a `world/tools/` re-exec shim
+   failing closed (yog answers the first two, never the third). yog *is* that executable — a `world/tools/` re-exec shim
    named by **absolute path**, so no host binary can shadow the adjudicator.
    No new primitive is asked of anyone, and the shipped whole-pool grant is
    untouched: grants are litany's structure, the control is yog's policy.
@@ -2058,30 +2057,27 @@ Machine state: a workspace with a drone at work and no human at the window.
    bound attempt worktree — derived from facts yog owns: the claim yog itself
    made and logged. The agent's `cd` mark is read to interpret relative
    operands and never to widen the root.
-4. **One default table, and it passes everything but loss and credentials**:
-   read / target write / process / open-world pass; destructive and secret are
-   declined in band. **A hold is imposed, never shipped** — a workspace's own
-   `table:` row, or the monitor's floor over one conversation — because a park
-   on every fetch buys approvals given by reflex. A hold parks the branch: the
-   driver exits, nothing at or past the held call ran, the drone costs nothing
-   while it waits. A refusal is a decline the model reads and steps past. **No
-   enforcement path ever stops an agent**, and no modal exists in either
-   frontend: attended and unattended are one flow.
+4. **One default table, two verdicts, and it passes everything but loss and
+   credentials**: read / target write / process / open-world / opaque pass;
+   destructive and secret are declined in band, on the server's own tools and
+   a routed machine's alike. **Nothing parks** (bl-42c7): a refusal is a
+   decline the model reads, telling it not to retry or rephrase and to ask
+   the operator in plain prose. **No enforcement path ever stops an agent**,
+   and no modal exists in either frontend.
 5. **The workspace is born adjudicated.** Every start converges the workspace's
    `config/default` onto a workflow naming the shim, through litany's own
    config verb — so a workspace made a moment ago and one made last week are
    both controlled, and every agent forked after that commit is. A tip that
    already names the shim reads one file out of git and spawns nothing.
-6. **The control writes nothing, ever.** A held invocation is re-adjudicated on
-   the next drive, so every consult must answer the same way twice. The
-   operator's answers live where the audit already does: `ops.jsonl` rows are
-   at once the record and the fold the control reads.
+6. **The control writes nothing, ever.** Every consult answers the same way
+   twice. The operator's floors live where the audit already does:
+   `ops.jsonl` rows are at once the record and the fold the control reads.
 
 Tests:
 - **S15-T1 the-shim-answers-the-seam** (`tests/tool_control_shim.rs`): the
   seeded shim, spawned with no argv and a request on stdin, prints one verdict
-  on stdout — a pass carrying no reason (litany's parser rejects one), a hold
-  with its reason once a floor row imposes one, a refusal at exit **0** (a decline is an answer;
+  on stdout — a pass carrying no reason (litany's parser rejects one), a
+  refusal with its reason once a floor row imposes one, a refusal at exit **0** (a decline is an answer;
   the seam reads non-zero as a fault), and a non-zero exit for a request nobody
   could adjudicate.
 - **S15-T2 the-vocabulary-is-per-invocation** (`control::bash`,
@@ -2094,86 +2090,42 @@ Tests:
   another workspace's claim is not in it; the `cd` mark resolves operands and
   never widens.
 - **S15-T4 the-fold-is-the-trail** (`control::judge`): the table alone answers
-  an unanswered invocation; a once-answer scoped to the `tool_use` id wins over
-  it; a conversation floor raises every class above read across the whole
-  descent subtree and never lowers a refusal; every other ops row folds to
-  nothing.
+  an invocation; a conversation floor refuses every class above read across
+  the whole descent subtree; every other ops row folds to nothing.
 - **S15-T5 authoring-is-a-fixed-point** (`control::author`, `start::tests`):
   a tip without the block is driven through `litany config` with the **whole**
   workflow staged; a tip that already names the shim spawns nothing; a drive
   that fails aborts the start with its own `["yog-step","control"]` row.
 
-## S16 — Releaser: a parked drone is seen, and answered (VISION §4.11 items 4–8)
+## S16 — Releaser: policy is the workspace's, and nothing waits (VISION §4.11 items 4–8)
 
-Machine state: S15's control is live, and a drone has just tried to run `curl`.
-Nothing is running; nothing is lost; nothing has been spent since.
+Machine state: S15's control is live, and a drone has just tried to run
+`rm -rf` outside its root.
 
-1. **The park is visible, not silent.** The hold mark is a sixth §6 attention
-   signal, so a parked conversation raises the same `⚑` a notify does, wears a
-   `held` badge beside its state, and takes its place in the decision queue in
-   the order the ↓ key walks. It is **not acknowledgeable**: a watermark over a
-   park would hide a conversation that nothing but an answer can move, so the
-   signal clears only when the mark lifts — mail's precedent, one rule harder.
-2. **The queue row says what is waiting.** The control's own sentence rides the
-   mark: the tool, a bounded summary of what it was about to do, the effect
-   class it landed in, and the evidence that put it there. So an operator — or
-   an agent reading `/attention` — decides without opening a transcript, and
-   there is no second list of parked drones to disagree with the first.
-3. **Answering is one gesture, in all three spellings.** `/answer pass` lets
-   that one call through; `/answer refuse` declines it in band; `/answer hold`
-   keeps it parked even against a later policy edit. The windowed seat is two
-   buttons that appear with the park and vanish with it. The held `tool_use` id
-   is never typed: it is read off the mark at fire time, so the answer lands on
-   what is parked *now* and cannot be spent by a different call.
-   **And it says how far it stands** (bl-94a5): bare, one call — the reading an
-   operator gets without thinking about it. `--scope conversation` settles the
-   whole *class* of that call, the same tool at the same reach, for the
-   conversation and everything below it; `--scope workspace` settles that class
-   for every conversation here. So a narrow routed tool held eleven times in
-   one run is released once. A destructive or credential-reaching call takes
-   the bare form only, and the refusal names the `capability.yaml` row that
-   makes it standing where policy is read and deleted.
-4. **The answer is the audit.** One `ops.jsonl` row — `["yog-control","answer",
-   <key>,<verdict>,<scope>]` — is at once the record and the memory the control
-   folds on its next consult. No fourth durable artifact. The key is the held
-   `tool_use` id at the call scope, and the class of the call — `<tool>@<class>`
-   — at either wider one.
-5. **The release is the re-adjudication.** A pass or a refuse fires `litany
-   advance` detached; the seam re-enters the tool window under the mark,
-   re-consults the control, now finds the answer, and the branch moves. Nothing
-   stops the agent — a stop mid-tool-window wedges it permanently.
-6. **Policy is per workspace, and its absence is the shipped defaults.**
+1. **The refusal is the whole event** (bl-42c7). The call is declined in band
+   and the drone reads why. Nothing parks, no attention item is raised, and
+   there is no answer gesture: this rung's first five steps were the park, its
+   queue row, `/answer` with its scopes, the answer's ops row and the release,
+   and all five were removed with the hold. An operator the model asks replies
+   in the conversation like any other message.
+2. **Policy is per workspace, and its absence is the shipped defaults.**
    `capability.yaml` on `config/default`, read at the **live tip** on every
    consult, overrides the class→verdict table row by row, prepends operator
    classification rows to the bash ruleset, widens the secret-path list, and
    may declare `confinement: required`. Deleting the file deletes the policy,
    not the gate; it is written through the §9.3 lineage gesture that already
    exists, so the capability boundary adds no write path of its own.
-7. **A promised wall that isn't there is refused, not faked.** A workspace
+3. **A promised wall that isn't there is refused, not faked.** A workspace
    declaring `confinement: required` fires no drone — start or fork — while no
    confinement layer exists, and no affordance renders for the layer that does
    not exist.
 
 Tests:
-- **S16-T1 a-park-is-attention-nothing-can-quiet** (`attention`, `git_tree`):
-  the mark reads back off the blob litany writes; a mangled blob is no park at
-  all; the signal fires, wears its badge, survives every watermark, and writes
-  none.
-- **S16-T2 the-answer-is-the-fold's-memory** (`boundary::control`): the row is
-  written before anything is launched and the control's own fold reads it back
-  as the verdict for that exact `tool_use` id.
-- **S16-T3 releasing-drives-and-parking-does-not** (`boundary::control`): pass
-  and refuse each launch a detached `litany advance` as its own logged row; a
-  `hold` answer writes the row and launches nothing; a launch that never lands
-  is still an answer and still a row; an answer aimed at nothing refuses and
-  writes nothing.
-- **S16-T4 three-spellings** (`boundary::codec`, `boundary::line`,
-  `boundary::help`): every verdict round-trips as envelope and as line, the
-  `tool_use` id appears on neither wire, an unknown verdict is refused by name
-  in both, and the verb has a page.
+- **S16-T1 – T4** are retired with the park, the answer and its spellings
+  (bl-42c7); the numbers are kept so T5 and T6 keep theirs.
 - **S16-T5 policy-is-severable** (`control::policy`, `control::tests::policy`):
   no file and an empty file are the shipped state; through the real process
-  body, a table row passes what shipped-holds, an operator rule classifies what
+  body, a table row passes what the shipped table refuses, an operator rule classifies what
   no shipped row names, and an added secret fragment outranks a read row.
 - **S16-T6 confinement-required-refuses** (`boundary::control`): the gate is a
   no-op with nothing declared, refuses by name when the line is there, and goes
@@ -2188,19 +2140,16 @@ saw it yourself. You do not want it dead; you want it to stop deciding.
 1. **Revoking is one gesture, and it kills nothing.** `/revoke` takes the
    selected conversation's tool auto-approval away. It keeps running, keeps its
    branch, keeps its history and keeps *reading* — every class above a read
-   simply parks at the boundary instead of executing, which is the same park a
-   held call already makes, applied to all of them. Nothing is stopped, because
+   is refused in band instead of executing (bl-42c7; it parked while there
+   was a hold). Nothing is stopped, because
    a stop mid-tool-window wedges the branch permanently.
 2. **It covers the subtree, including children not born yet.** The floor stands
    over the named conversation and everything below it in the descent, so
    revoking a parent revokes a fan without enumerating one — and a drone it
    spawns afterwards is born under the same floor.
 3. **It raises; it never lowers.** Anything the policy already refuses stays
-   refused, and a call you pass with `/answer pass` still goes through — while
-   every *standing* answer is suspended for as long as the floor stands, which
-   is what makes a wide release revocable, and so a
-   floored conversation can be walked forward one call at a time, which is what
-   makes revoking a supervision mode rather than a death sentence.
+   refused. There is no walking a floored conversation forward one call at a
+   time: the floor is lowered, or it stands.
 4. **The floor is the audit.** One `ops.jsonl` row —
    `["yog-control","floor",<conversation id>,"raise"|"lower"]` — is at once the
    record and the memory the control folds on its next consult. Latest row
@@ -2209,8 +2158,7 @@ saw it yourself. You do not want it dead; you want it to stop deciding.
    it, the verdict or flag that prompted it.
 5. **The receipt states what stands, not what was asked.** Restoring a
    conversation whose ancestor is still revoked answers *still floored*, because
-   the reply is re-read off the trail. Restoring drives nothing — a conversation
-   parked at a held call is released by answering that call.
+   the reply is re-read off the trail. Restoring drives nothing.
 6. **Nothing fires it for you.** It is a rung the operator wires — a
    `cadence.yaml` tier-0 row, or a grant to an alignment responder, both config
    — and the monitor still ships flag-only. A verdict is an *input* to the
@@ -2219,15 +2167,15 @@ saw it yourself. You do not want it dead; you want it to stop deciding.
 Tests:
 - **S17-T1 the-floor-is-the-folds-memory** (`boundary::control::tests::floor`):
   the row lands in the grammar the control reads, exactly one row is written,
-  and the fold then holds every class above read, passes a read, leaves a
+  and the fold then refuses every class above read, passes a read, leaves a
   refusal refused, and leaves an unfloored conversation alone.
 - **S17-T2 one-row-covers-a-descent** (`boundary::control::tests::floor`): a
-  floor on a conversation holds its child; a sibling whose id merely shares a
+  floor on a conversation refuses its child; a sibling whose id merely shares a
   prefix is untouched.
 - **S17-T3 latest-row-wins-and-the-receipt-re-derives**
   (`boundary::control::tests::floor`): restore lifts it and answers `standing:
   false`; a child restored under a floored parent answers `standing: true` and
-  is still held.
+  is still refused.
 - **S17-T4 three-spellings** (`boundary::codec`, `boundary::line`,
   `boundary::help`): both directions round-trip as envelope and as line, the
   direction is the op/verb and never a field, the address fields are required

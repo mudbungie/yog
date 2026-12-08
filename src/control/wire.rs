@@ -12,7 +12,8 @@
 //!   and the fields we do read are all required — a missing one is a protocol
 //!   break the caller fails closed on.
 //! - [`Verdict`] — `pass` (which carries **no** reason: litany's parser rejects
-//!   one) or `refuse`/`hold` (each of which **requires** one). The parser on the
+//!   one) or `refuse` (which **requires** one). The seam also reads a third
+//!   word, `hold`; yog never says it (bl-42c7). The parser on the
 //!   far side is a strict `deny_unknown_fields` struct, so the encoding here is
 //!   hand-written rather than a tagged enum — one shape, no serde-attribute
 //!   distance between what we mean and what lands on the wire.
@@ -22,9 +23,7 @@ use serde_json::{Value, json};
 /// One invocation to adjudicate, as litany's seam presents it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {
-    /// `tool_use.id` — provider-unique, and what a hold parks on. It is also
-    /// the key a once-answer is scoped to, which is why a once-grant needs no
-    /// consumption and cannot race (VISION §4.11 item 6).
+    /// `tool_use.id` — provider-unique.
     pub id: String,
     /// The tool name the model spelled.
     pub name: String,
@@ -71,7 +70,7 @@ impl Request {
     }
 }
 
-/// The control's answer, in litany's three-valued vocabulary.
+/// The control's answer: the two of litany's three verdicts yog speaks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verdict {
     /// The invocation proceeds to the executor unchanged.
@@ -79,10 +78,6 @@ pub enum Verdict {
     /// The invocation never executes; `reason` reaches the model as an in-band
     /// `is_error` tool result it reads and steps past. Never a stop.
     Refuse(String),
-    /// The invocation parks before execution and the driver exits; `reason` is
-    /// for the operator. Released by re-adjudication at the next drive, which
-    /// is why every consult must be side-effect-free.
-    Hold(String),
 }
 
 impl Verdict {
@@ -92,7 +87,6 @@ impl Verdict {
         match self {
             Verdict::Pass => json!({ "verdict": "pass" }).to_string(),
             Verdict::Refuse(reason) => json!({ "verdict": "refuse", "reason": reason }).to_string(),
-            Verdict::Hold(reason) => json!({ "verdict": "hold", "reason": reason }).to_string(),
         }
     }
 }

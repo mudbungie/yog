@@ -29,14 +29,6 @@
 //! **[`Ceiling`](super::Action::Ceiling)** writes the §3.5 spend ceiling or,
 //! with no number, deletes the key — one number, USD, the bound the whole
 //! world's spend must stay under (bl-a80a). The same write-through, the same
-//! receipt. Its **second effect is the release**: the §8.6 consult parks every
-//! running conversation at its next tool call once the world is at or over
-//! the number, carrying [`CEILING_HEAD`](crate::spend::CEILING_HEAD)'s sentence
-//! as the mark's reason, and a `/ceiling` that lifts the world back under the
-//! number — or deletes the key, or has no priced table to compare — drives
-//! every conversation so parked through the same detached `litany advance`
-//! the answer gesture spends, selecting them by that reason. A floor's park
-//! and a policy hold carry other words and are not touched; `/answer pass`
-//! still walks one held call through. The count rides back as `released`, so
-//! a seat can say how many woke; a read of the same reply carries no such key,
-//! because nothing was released by looking.
+//! receipt. It releases nothing (bl-42c7): past the number the §8.6 consult
+//! refuses every tool call in band rather than parking it, so there is no
+//! parked conversation for a moved number to drive on.

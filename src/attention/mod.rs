@@ -38,13 +38,8 @@
 //!    latest response was refused at the provider rung earns
 //!    [`AttentionKind::Refused`] instead, which is one firing said in the word
 //!    that is true of it and never a second signal beside it.
-//! 6. **held** — the capability control parked a tool invocation before it
-//!    executed (`refs/litany/held/<id>`, §8.6). **Not seen-gated**, on mail's
-//!    own precedent and for a stronger reason: a park costs the drone no
-//!    process and no tokens and *nothing but an answer releases it*, so a
-//!    watermark could only hide a conversation that cannot move. It self-clears
-//!    when litany lifts the mark — which happens exactly when the answer lands
-//!    and the branch re-adjudicates.
+//! 6. *(retired, bl-42c7)* — the capability control's park. Nothing parks, so
+//!    the rule has no signal; the number is kept so rule 7 keeps its name.
 //!
 //! Signals 1–4 "re-arm" automatically: the watermark is an oid, so a moved ref
 //! (new oid ≠ the seen one) fires again (§4.1 "A moved ref re-notifies").
@@ -93,7 +88,6 @@ pub struct Attention {
     pub budget: bool,
     pub conflicted: bool,
     pub mail: bool,
-    pub held: bool,
     /// Rule 7 (bl-6f2f): a flag was raised here and its row's stamp is unseen.
     pub flagged: bool,
 }
@@ -101,13 +95,7 @@ pub struct Attention {
 impl Attention {
     /// The §6 predicate: any signal firing.
     pub fn any(self) -> bool {
-        self.notify
-            || self.stopped
-            || self.budget
-            || self.conflicted
-            || self.mail
-            || self.held
-            || self.flagged
+        self.notify || self.stopped || self.budget || self.conflicted || self.mail || self.flagged
     }
 
     /// **Which word rule 2's rest is said in** — the one home for the two
@@ -123,7 +111,7 @@ impl Attention {
     }
 
     /// The firing kinds, in fixed badge order (notify, stop, budget, conflict,
-    /// mail, held, flagged).
+    /// mail, flagged).
     pub fn kinds(self) -> Vec<AttentionKind> {
         [
             (self.notify, AttentionKind::Notify),
@@ -131,7 +119,6 @@ impl Attention {
             (self.budget, AttentionKind::Budget),
             (self.conflicted, AttentionKind::Conflicted),
             (self.mail, AttentionKind::Mail),
-            (self.held, AttentionKind::Held),
             (self.flagged, AttentionKind::Flagged),
         ]
         .into_iter()
@@ -178,10 +165,6 @@ pub fn attention(
             .as_deref()
             .is_some_and(|o| unseen(SeenKind::Conflicted, o)),
         mail: !agent.pending.is_empty() && lock_free(agent),
-        // Rule 6 (§8.6): the park itself, unqualified by state. A held branch
-        // has *no* driver — the seam exits after writing the mark — so gating
-        // this on rest would only restate what the mark already asserts.
-        held: agent.held.is_some(),
         // Rule 7 (bl-6f2f): the raising row's stamp is the evidence, and it
         // acknowledges exactly as an oid does.
         flagged: agent
@@ -247,11 +230,9 @@ pub fn rest_evidence(agent: &Agent) -> Option<String> {
 /// **The one definition**, read by both entries that acknowledge: the window's
 /// focus tick ([`AppModel::focus_agent`](crate::AppModel::focus_agent)) and the
 /// boundary's `seen` action
-/// ([`queue::mark_seen`](crate::boundary::answer::queue::mark_seen)). Rules 5
-/// (mail) and 6 (held) have no oid and appear here by design — each self-clears
-/// when the world moves (a driver drains the inbox; litany lifts the hold mark
-/// on the answer's re-adjudication), and no watermark may pretend to answer
-/// them.
+/// ([`queue::mark_seen`](crate::boundary::answer::queue::mark_seen)). Rule 5
+/// (mail) has no oid and is absent here by design — it self-clears when a
+/// driver drains the inbox, and no watermark may pretend to answer it.
 pub fn evidence(agent: &Agent) -> Vec<(SeenKind, String)> {
     [
         (SeenKind::Notify, agent.notify_oid.clone()),

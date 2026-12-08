@@ -42,10 +42,12 @@ fn a_routed_shell_is_classified_by_its_command_line() {
     );
 }
 
-/// Ruling 2, second half: a tool this control cannot read is HELD, never
-/// passed. The class it lands in is the one the shipped table parks.
+/// A tool this control cannot read lands in a class of its own, never in one
+/// it would have to guess. The shipped table passes that class (bl-42c7:
+/// nothing parks, and refusing it would close every routed tool nobody
+/// vouched for); a workspace closes it with one `table:` row.
 #[test]
-fn a_tool_this_control_cannot_read_is_opaque_and_never_a_passing_class() {
+fn a_tool_this_control_cannot_read_is_opaque_and_never_a_guessed_class() {
     for (name, input) in [
         ("litany-tool-deploy", json!({})),
         ("box2_install_package", json!({"name": "curl"})),
@@ -60,7 +62,7 @@ fn a_tool_this_control_cannot_read_is_opaque_and_never_a_passing_class() {
         assert!(c.why.contains(name), "{}", c.why);
         assert_eq!(
             crate::control::judge::Table::ruling(c.effect),
-            crate::control::judge::Ruling::Hold,
+            crate::control::judge::Ruling::Pass,
             "{name}"
         );
     }
@@ -140,10 +142,10 @@ fn an_input_naming_a_url_is_the_open_world_class() {
     );
 }
 
-/// The other direction: an input that names no address is the hold it was. A
+/// The other direction: an input that names no address stays opaque. A
 /// blank string, an empty list, a list of blanks and a non-string all name
 /// nothing — an off-schema value is an operand this control cannot read, which
-/// is the park rather than a guess.
+/// is opaque rather than a guess.
 #[test]
 fn an_input_naming_no_address_stays_opaque() {
     for input in [

@@ -7,31 +7,27 @@ use super::Ruling;
 use crate::control::classify::Effect;
 
 /// The class → ruling table: **everything passes except loss and credentials**.
-/// An unattended drone is there to work, and a shipped hold on open-world made
-/// the operator answer for every `python` and every fetch — approving what they
-/// were always going to approve. So the four classes that are the job pass, and
-/// only irreversible loss and credential access decline in band: those two are
-/// what a drone must not decide for itself, and neither is answerable by
-/// reflex.
+/// An unattended drone is there to work, so the classes that are the job pass,
+/// and only irreversible loss and credential access decline in band: those two
+/// are what a drone must not decide for itself.
 ///
-/// **Hold is no longer standing policy; it is imposed.** Two mechanisms carry
-/// the weight the shipped hold used to, and both aim it at the conversation
-/// that earned it rather than at all of them:
+/// **Nothing holds** (bl-42c7). A class this table does not pass is refused in
+/// band, on the server's own leg and a routed machine's alike, and the refusal
+/// tells the model to ask the operator in prose. Two mechanisms narrow or widen
+/// it, and both are the operator's:
 ///
-/// - a workspace that wants the parked default writes one line of
-///   `capability.yaml` — `table:` / `  open-world: hold` (see
-///   [`Policy`](super::policy::Policy)); severability still runs the right way,
-///   with absence the (now permissive) default and the file the override;
+/// - a workspace's own `capability.yaml` — `table:` / `  open-world: refuse`
+///   (see [`Policy`](crate::control::policy::Policy)); absence is this table and the file
+///   is the override;
 /// - the alignment monitor's revoke rung raises a per-conversation floor, under
-///   which every class above read holds ([`Answers::floored`]).
+///   which every class above read is refused ([`Floors`](super::Floors)).
 ///
-/// **One exception, and it is not about a reach** (bl-72bd): the seventh class
-/// [`Opaque`](Effect::Opaque) holds, because it is what the classifier says
-/// when it could not read the invocation at all. bl-1ef1's argument does not
-/// reach it — that argument was about parking effects the operator was always
-/// going to approve, and this class is the one where nobody knows what is
-/// being approved. A workspace that wants the old, open answer writes
-/// `table:` / `  opaque: pass`, the same one line, the same way round.
+/// **The unreadable class passes too.** [`Opaque`](Effect::Opaque) is what the
+/// classifier says when it could not read a routed invocation at all; it used
+/// to park for the operator (bl-72bd), and with no park left the choice is
+/// between refusing every routed tool nobody vouched for and letting it run.
+/// It runs. A workspace that wants it closed writes `table:` / `  opaque:
+/// refuse`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Table;
 
@@ -39,16 +35,14 @@ impl Table {
     /// This class's ruling.
     pub fn ruling(effect: Effect) -> Ruling {
         match effect {
-            Effect::Read | Effect::TargetWrite | Effect::Process | Effect::OpenWorld => {
-                Ruling::Pass
-            }
+            Effect::Read
+            | Effect::TargetWrite
+            | Effect::Process
+            | Effect::OpenWorld
+            | Effect::Opaque => Ruling::Pass,
+            // The two rows the operator has yet to confirm (bl-42c7): flip
+            // either to `Pass` here and the shipped default follows.
             Effect::Destructive | Effect::Secret => Ruling::Refuse,
-            // The one shipped hold, and it is not a policy about a reach — it
-            // is what the control says when it could not read one (bl-72bd).
-            // A refusal would be a claim about the invocation this control has
-            // no basis for; a pass is the arm the routed leg fell off into for
-            // a year. So it parks, and the operator answers once.
-            Effect::Opaque => Ruling::Hold,
         }
     }
 }

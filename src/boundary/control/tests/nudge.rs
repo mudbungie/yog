@@ -1,16 +1,11 @@
-//! The §8.2 **nudge** (bl-9bef) over this family's own launch: `litany advance`
-//! fired detached with no park in front of it — the operator's "run it again
-//! from where it stands".
-//!
-//! Its own file at §12's cap, on the seam the module itself draws: [`super`]
-//! answers *one parked invocation* and drives on, while this is the drive with
-//! nothing to answer. One body, two callers, and each caller's own beats.
+//! The §8.2 **nudge** (bl-9bef): `litany advance` fired detached — the
+//! operator's "run it again from where it stands".
 
 use super::*;
+use crate::boundary::dispatch::Deps;
 
-/// The §8.2 nudge (bl-9bef) is the same launch with no park in front of it:
-/// one detached `litany advance` row and nothing else — no answer row, because
-/// there is no invocation to answer. Driven through the chokepoint every seat
+/// The §8.2 nudge (bl-9bef) is one detached `litany advance` row and nothing
+/// else. Driven through the chokepoint every seat
 /// enters, which is the whole claim the boundary makes.
 #[test]
 fn a_nudge_launches_the_driver_and_writes_only_that_row() {

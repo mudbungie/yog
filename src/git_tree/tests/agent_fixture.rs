@@ -133,25 +133,6 @@ impl Fixture {
         run_git(&self.repo, &["update-ref", refname, "config/default"]);
     }
 
-    /// Point `refs/litany/held/<agent_id>` at a **blob** carrying `value` —
-    /// the one valued mark yog reads (litany ARCH §3.3). Unlike [`mark_ref`],
-    /// which only has to exist, this mark's content *is* what the operator
-    /// reads, so the fixture writes the blob the seam would write.
-    ///
-    /// [`mark_ref`]: Fixture::mark_ref
-    pub(crate) fn hold_ref(&self, agent_id: &str, value: &str) {
-        let staged = self.path.join(".hold-mark");
-        fs::write(&staged, value).unwrap();
-        let oid = super::git::git_out(
-            &self.repo,
-            &["hash-object", "-w", "--", &staged.to_string_lossy()],
-        );
-        run_git(
-            &self.repo,
-            &["update-ref", &format!("refs/litany/held/{agent_id}"), &oid],
-        );
-    }
-
     /// Build a child agent branch `agents/<child_id>` off `parent_id`'s
     /// branch tip — a hyphenated-descent fork (§2.3). Used to exercise the
     /// descent-tree render (§7.1). The child carries one dispatch commit.

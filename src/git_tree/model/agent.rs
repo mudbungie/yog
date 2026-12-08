@@ -168,16 +168,6 @@ pub struct Agent {
     /// the UI to raise a notification (ARCH §8). The oid is the §6
     /// watermark evidence (rule 1: unseen = oid ≠ watermark).
     pub notify_oid: Option<String>,
-    /// The invocation the capability control **parked** before it executed
-    /// (`refs/litany/held/<agent-id>`, ARCH §3.3, DESIGN §8.6): which
-    /// `tool_use`, which tool, and the control's reason. `None` for every
-    /// branch nothing is holding, which is nearly all of them.
-    ///
-    /// The **value**, not an oid, and that is §6 rule 6's shape: a park is not
-    /// acknowledgeable — hiding a parked drone behind a watermark would hide a
-    /// drone that cannot move — so there is nothing to seen-gate, and what the
-    /// operator needs is what the blob says.
-    pub held: Option<crate::control::hold::Held>,
     /// The newest **flag** raised on this agent (VISION §4.9, §6 rule 7,
     /// bl-6f2f): when, and why in the raiser's own words. `None` for every
     /// conversation nobody has flagged, which is nearly all of them.

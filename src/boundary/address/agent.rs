@@ -58,7 +58,6 @@ impl Action {
             | Action::Workflow { agent, .. }
             | Action::DeleteAgent { agent, .. }
             | Action::MarkSeen { agent, .. }
-            | Action::AnswerHold { agent, .. }
             | Action::Floor { agent, .. } => Some(agent.clone()),
             Action::Fork { parent, .. } => Some(parent.clone()),
             Action::Monitor(verb) => verb.agent(),

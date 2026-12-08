@@ -96,7 +96,7 @@ fn every_built_in_carries_its_intrinsic_class() {
     // a durable fact, and a target write for the same reason `message` is —
     // it stages a `proposal/<agent-id>` branch through the world's own gated
     // verb, and no lineage points at it until the operator accepts. Without
-    // this row it falls to the routed lane and is held Opaque on every call.
+    // this row it falls to the routed lane and is Opaque on every call.
     assert_eq!(
         effect("remember", json!({"fact": "the wire is mutual TLS"})),
         Effect::TargetWrite
@@ -106,7 +106,7 @@ fn every_built_in_carries_its_intrinsic_class() {
     // produced and touches nothing, so it is Read for the reason
     // `search_history` is — and `remember`'s note applies with more force,
     // since without the row the one way out of a cut the harness imposed would
-    // be held Opaque on every call.
+    // be Opaque on every call.
     assert_eq!(
         effect(
             "read_tool_output",

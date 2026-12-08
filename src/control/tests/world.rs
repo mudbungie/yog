@@ -68,8 +68,8 @@ impl World {
         );
     }
 
-    /// Log one capability-answer row (what bl-765d's boundary action writes).
-    pub(super) fn answer(&self, words: &[&str]) {
+    /// Log one `yog-control` row on the trail the consult folds.
+    pub(super) fn trail(&self, words: &[&str]) {
         self.row(words, "", Origin::World);
     }
 

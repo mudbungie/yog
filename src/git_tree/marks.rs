@@ -1,12 +1,13 @@
 //! Ref-derived agent marks (§2.6, §6, ARCH §8, §3.3 — the `refs/litany/*` set).
 //!
-//! Five orthogonal marks, each a git ref keyed by agent id, read once per
-//! `from_repo` tick. Four are carried to the view-model as **ref oids** (not
-//! mere membership booleans): the attention model (DESIGN §6) seen-gates each
-//! signal on its evidence oid — a moved ref re-notifies (§4.1). The fifth,
-//! `held`, carries a **value** instead, for the reason §6 rule 6 gives: a park
-//! is not something an acknowledgement may quiet, so there is no watermark to
-//! compare and the useful fact is the blob's content.
+//! Four orthogonal marks, each a git ref keyed by agent id, read once per
+//! `from_repo` tick and carried to the view-model as **ref oids** (not mere
+//! membership booleans): the attention model (DESIGN §6) seen-gates each
+//! signal on its evidence oid — a moved ref re-notifies (§4.1).
+//!
+//! litany's seam owns a fifth namespace, `refs/litany/held/`, for a call a
+//! control parked. yog's control never answers `hold` (bl-42c7), so nothing
+//! here reads it.
 //!
 //! - **conflicted** — `refs/litany/conflicted/<id>`: a child's work-product
 //!   transfer failed to apply and was declined loudly (§2.6).
@@ -17,17 +18,13 @@
 //!   suppresses the stop-attention signal (§6 rule 2).
 //! - **notify** — `refs/litany/notify/<id>`: the branch asked the UI to
 //!   raise a user-facing notification (ARCH §8 `notify_ui`, §6 rule 1).
-//! - **held** — `refs/litany/held/<id>` (ARCH §3.3, DESIGN §8.6): the
-//!   capability control parked a tool invocation before it executed. The ref
-//!   names a blob saying which invocation and why ([`crate::control::hold`]).
 //!
 //! Derived from `git for-each-ref`, never stored (PRINCIPLES "Single
 //! source of truth"). Every namespace keys off the raw agent id (no
 //! `agents/` prefix), matching the harness's ref writers.
 
-use super::cmd::{blob, for_each_ref_under};
+use super::cmd::for_each_ref_under;
 use super::{Agent, GitTreeError};
-use crate::control::hold::{self, HELD_PREFIX, Held};
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -37,15 +34,13 @@ const ABANDONED_PREFIX: &str = "refs/litany/abandoned/";
 const NOTIFY_PREFIX: &str = "refs/litany/notify/";
 
 /// The mark maps for a workspace: four `agent-id -> ref oid` (a membership
-/// query is `oid.is_some()`; the oid itself is the §6 watermark evidence), and
-/// the parked invocations keyed the same way.
+/// query is `oid.is_some()`; the oid itself is the §6 watermark evidence).
 #[derive(Debug, Default)]
 pub(super) struct Marks {
     conflicted: HashMap<String, String>,
     budget: HashMap<String, String>,
     abandoned: HashMap<String, String>,
     notify: HashMap<String, String>,
-    held: HashMap<String, Held>,
 }
 
 impl Marks {
@@ -55,12 +50,7 @@ impl Marks {
             budget: oids_under(git_dir, BUDGET_PREFIX)?,
             abandoned: oids_under(git_dir, ABANDONED_PREFIX)?,
             notify: oids_under(git_dir, NOTIFY_PREFIX)?,
-            held: held_under(git_dir)?,
         })
-    }
-
-    pub(super) fn held(&self, agent_id: &str) -> Option<Held> {
-        self.held.get(agent_id).cloned()
     }
 
     pub(super) fn conflicted_oid(&self, agent_id: &str) -> Option<String> {
@@ -92,9 +82,6 @@ pub enum AgentMark {
     Notified,
     BudgetExhausted,
     Conflicted,
-    /// The capability control parked an invocation before it executed (§8.6).
-    /// Ordered with the attention-bearing marks because it is one — §6 rule 6.
-    Held,
     Abandoned,
 }
 
@@ -112,7 +99,6 @@ impl Agent {
             (self.notify_oid.is_some(), AgentMark::Notified),
             (self.budget_oid.is_some(), AgentMark::BudgetExhausted),
             (self.conflicted_oid.is_some(), AgentMark::Conflicted),
-            (self.held.is_some(), AgentMark::Held),
             (self.abandoned_oid.is_some(), AgentMark::Abandoned),
         ]
         .into_iter()
@@ -124,23 +110,6 @@ impl Agent {
 fn oids_under(git_dir: &Path, prefix: &str) -> Result<HashMap<String, String>, GitTreeError> {
     let out = for_each_ref_under(git_dir, prefix)?;
     Ok(parse_oids(&out, prefix))
-}
-
-/// Every parked invocation in the workspace: the `held` namespace enumerated,
-/// then each oid's blob read for its value. A workspace with nothing parked —
-/// the ordinary one — makes the enumeration and no `cat-file` at all, so the
-/// cost tracks the number of holds rather than the number of agents. A blob
-/// that will not read, or does not parse, contributes nothing (the mark's own
-/// discipline: never a forged park).
-fn held_under(git_dir: &Path) -> Result<HashMap<String, Held>, GitTreeError> {
-    let out = for_each_ref_under(git_dir, HELD_PREFIX)?;
-    Ok(parse_oids(&out, HELD_PREFIX)
-        .into_iter()
-        .filter_map(|(agent, oid)| {
-            let bytes = blob(git_dir, &oid).ok()?;
-            Some((agent, hold::parse(&String::from_utf8_lossy(&bytes))?))
-        })
-        .collect())
 }
 
 /// Strip `prefix` off each `<refname> <oid>` line, yielding the

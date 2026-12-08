@@ -125,13 +125,9 @@ pub fn parse(input: &str, ctx: &Context) -> Result<Gesture, String> {
         crate::boundary::codec::FLEET_ARM | crate::boundary::codec::FLEET_DISARM => {
             verbs::fleet(verb, tail, ctx)
         }
-        // The VISION §4.11 capability answer: the conversation is the seat's,
-        // as it is for `/message` and `/stop`, and the held `tool_use` id is
-        // derived at fire time — so the whole line is one word, the verdict.
-        "answer" => verbs::control::answer(tail, ctx, verb),
-        // The VISION §4.9 fifth rung, written into that same fold: the floor
-        // under which everything above a read waits for an answer. The
-        // conversation is the seat's, so the verb is the whole line.
+        // The VISION §4.9 fifth rung: the floor under which everything above
+        // a read is refused. The conversation is the seat's, so the verb is
+        // the whole line.
         "revoke" | "restore" => verbs::control::floor(verb, tail, ctx),
         // The §8.3 sign-in (REMOTE §8.3, bl-c285), in its own function below.
         crate::boundary::codec::LOGIN => login(tail, ctx, verb),

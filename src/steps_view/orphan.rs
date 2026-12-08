@@ -155,17 +155,6 @@ pub(super) fn read(workspace: &Path, agent_id: &str, state: AgentState) -> Orpha
     let Some(tail) = tail(workspace, agent_id) else {
         return Orphan::None;
     };
-    // **A parked call is not a crashed one.** The capability control answers
-    // `hold` by parking the invocation before it executes (§8.6) and litany
-    // records which one in `refs/litany/held/<agent-id>` — a branch that is
-    // waiting on the operator wears exactly the tool-window shape, and it is
-    // waiting on purpose. Read live and only here, the way the answer gesture
-    // reads it (`control::hold`): an unreadable mark is an absent one, which
-    // is that module's own discipline and errs toward saying something rather
-    // than toward silence.
-    if tail == Tail::ToolWindow && crate::control::hold::read(workspace, agent_id).is_some() {
-        return Orphan::None;
-    }
     let captured = crate::opslog::detached::captured(
         &workspace
             .join(super::STEPS_DIR)

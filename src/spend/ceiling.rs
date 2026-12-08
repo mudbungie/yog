@@ -48,12 +48,9 @@ use serde_json::Value;
 use super::{Cost, Prices};
 
 /// **The fixed head of every sentence the ceiling writes** (bl-53d1): the
-/// birth refusal's, and the reason the §8.6 consult parks a running
-/// conversation under. yog wrote it and yog reads it back — a `/ceiling` act
-/// that lifts the world back under the number selects the marks to release by
-/// this prefix, so a floor's park or a policy hold, which carry other words,
-/// are never touched.
-pub const CEILING_HEAD: &str = "spend ceiling reached:";
+/// birth refusal's, and the one the §8.6 consult refuses a running
+/// conversation's tool calls with.
+const CEILING_HEAD: &str = "spend ceiling reached:";
 
 /// The operator's spend ceiling, in micro-USD. `None` — the absent key — is
 /// **no gate at all**, which is the default and the severability §3.5 demands.

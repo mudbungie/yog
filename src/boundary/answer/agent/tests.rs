@@ -6,7 +6,6 @@ use std::path::Path;
 
 use super::*;
 use crate::boundary::tests::{agent as agent_row, snapshot};
-use crate::control::hold::Held;
 use crate::git_tree::AgentState;
 use crate::ui_state::UiState;
 
@@ -53,7 +52,7 @@ fn a_member_reads_its_own_state_and_its_conversations_name() {
     let at_root = agent(&snap, &ui(), ws, ROOT, 0);
     assert_eq!(at_root.state, AgentState::Quiescent);
     assert!(at_root.ancestors.is_empty(), "a root opens nothing");
-    assert!(at_root.present && at_root.nudgeable && at_root.held.is_none());
+    assert!(at_root.present && at_root.nudgeable);
     assert!(!at_root.stoppable);
     assert!(at_root.stop_children);
     assert_eq!(at_root.flight, view.flight, "one conversation, one class");
@@ -67,20 +66,16 @@ fn the_marks_and_the_legacy_naming_rung_are_stated() {
     let mut root = agent_row(ROOT, AgentState::Stopped, 1);
     root.goal_name = Some("relic".to_owned());
     root.notify_oid = Some("c".repeat(40));
-    root.held = Some(Held {
-        tool_use_id: "toolu_1".to_owned(),
-        tool: "Bash".to_owned(),
-        reason: "unconfined".to_owned(),
-    });
+    root.budget_oid = Some("d".repeat(40));
     let snap = snapshot(ws, "alba", vec![root], vec![]);
 
     let view = agent(&snap, &ui(), ws, ROOT, 0);
     assert_eq!(view.name, "relic");
     assert!(view.display_only);
-    assert_eq!(view.marks, vec![AgentMark::Notified, AgentMark::Held]);
-    // The badge is the fold; the park's own sentence rides beside it, because
-    // the §8.6 answer controls need the words the badge cannot carry.
-    assert_eq!(view.held.map(|h| h.tool), Some("Bash".to_owned()));
+    assert_eq!(
+        view.marks,
+        vec![AgentMark::Notified, AgentMark::BudgetExhausted]
+    );
 }
 
 /// **The forest already answers everything the §11 seat reads synchronously**
@@ -142,7 +137,7 @@ fn an_agent_the_snapshot_does_not_carry_is_answered_not_refused() {
         assert_eq!(view.flight, None);
         assert!(view.ancestors.is_empty());
         assert!(!view.present && !view.nudgeable && !view.stoppable);
-        assert!(!view.stop_children && view.held.is_none());
+        assert!(!view.stop_children);
     }
 }
 

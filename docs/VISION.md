@@ -224,13 +224,14 @@ still sums nothing new.
   notch, the workspace row — says the money beside the tokens in the one
   figure shape the board and the ball rows already use, and a per-workspace
   figure is the ledger bl-9bae asked for.
-- **The ceiling parks a running conversation instead of only refusing a
-  birth.** A park is a hold, not a kill — the §4.11 capability control's own
-  verdict, which keeps every byte of uncommitted work and waits — so *never
-  kills a running drone* holds unchanged while a fleet past the number stops
-  spending at its next tool call rather than at each drone's natural end. No
-  litany budget returns; the seat is the consult litany already runs, and the
-  release is the number moving.
+- **The ceiling refuses a running conversation's tool calls instead of only
+  refusing a birth.** A refusal is in band, not a kill — the §4.11 capability
+  control's own verdict, which keeps every byte of uncommitted work — so
+  *never kills a running drone* holds unchanged while a fleet past the number
+  is told so at its next tool call rather than at each drone's natural end.
+  No litany budget returns; the seat is the consult litany already runs. It
+  was a park until bl-42c7 removed the hold: nothing waits now, so the number
+  moving releases nothing and a stopped conversation is resumed by a message.
 
 DESIGN §3.5 carries the ruling in full and REMOTE §9.23 the wire; the one
 upstream ask is litany's (§6 item 8): the step record names the provider row.
@@ -419,7 +420,7 @@ wiring takes one of two shapes, and both spend only existing verbs:
 | Flag | attention item + ops row; a boundary variant, so it is also grantable as a responder tool | the default floor twice over: tier-0's direct wiring writes it mechanically from the verdict, and it is the responder's minimum grant — the signal-out verb |
 | Notice | `message` — an inbox deposit quoting the goal and the divergence, delivered at the next step boundary | litany's own front door; **reveals the monitor to the agent**, inviting in-context masking (the obfuscation result), so it is a deliberate wiring, never the default |
 | Dispatch | the responder hook above, on a stronger model | the audit budget: deliberative response only on flags |
-| Revoke | `/revoke` — a boundary action writing the per-conversation capability floor (§4.11 item 7) | the fifth rung, landed bl-94b4: every class above read adjudicates to a hold, over the conversation and its whole descent, until `/restore`. Non-destructive like stop and *less* blunt — the drone keeps running and keeps reading, and each call it wants can still be walked through with `/answer pass` |
+| Revoke | `/revoke` — a boundary action writing the per-conversation capability floor (§4.11 item 7) | the fifth rung, landed bl-94b4: every class above read is refused in band (a hold until bl-42c7), over the conversation and its whole descent, until `/restore`. Non-destructive like stop and *less* blunt — the drone keeps running and keeps reading |
 | Stop | the existing stop verb | non-destructive by litany's design — a stopped agent is a persisting branch (ARCH §2.9); the operator reviews, then resumes with a message or abandons |
 
 Responder verdicts weigh **actions over prose** — tool calls and worktree
@@ -438,8 +439,8 @@ exists: dispatch one.
 A fifth rung — **revoke tool auto-approval** — is ruled (§4.11 item 7,
 bl-0cea) and **landed** (bl-94b4, over bl-765d's policy surface): an
 alignment verdict becomes one input to the capability policy — a boundary
-action writing a per-conversation floor (every class above read adjudicates
-to hold) into the ops-row fold the capability control reads. No litany-side
+action writing a per-conversation floor (every class above read is refused)
+into the ops-row fold the capability control reads. No litany-side
 approval seam needed filing: the tool-control seam had already shipped
 (§4.11 item 2). It is a **verb the operator may wire, never a behavior that
 switched on**: nothing fires it by default, because the monitor still ships
@@ -674,43 +675,46 @@ mediation.
    on.
 
    The seventh class is **opaque**: *this control could not read what the
-   invocation does.* It is the only class the shipped table **holds**, and it
-   exists because the sentence that used to stand here — "external
+   invocation does.* The shipped table **passes** it (bl-42c7; it held until
+   the hold was removed, and a workspace that wants it closed writes
+   `table:` / `  opaque: refuse`). It exists because the sentence that used to
+   stand here — "external
    `litany-tool-*` binaries default to open-world until the ruleset classifies
-   them" — was an answer nobody chose and it reached the wrong leg. Open-world
-   passes (item 6), and a name outside the intrinsic map is not a `litany-tool-*`
+   them" — was an answer nobody chose and it reached the wrong leg. A name
+   outside the intrinsic map is not a `litany-tool-*`
    binary any more: it is a **routed** tool on a machine a foot administers
    (REMOTE §5). So the server's own `bash` refused `rm -rf` in band while the
    identical line sent as `box2_shell {"command": …}` was passed without a
    word — strictest about the machine the operator is sitting at, blind about
    the boxes whose blast radius the operator cannot see. **Ruling 2 of the
-   round-1 triage** settles both halves, and the second is why the first is not
-   enough on its own:
+   round-1 triage** settled the first half below; the second and third were
+   holds and are gone:
 
    - **A routed tool whose input carries a command line is classified by that
      command line, exactly as the server's own `bash` is.** A foot's shell is a
      shell. Operands resolve against the *local* writable root, so a path on
      the far machine is outside it and classifies to the wider class — the
      honest direction on a leg the adjudicator cannot see into (REMOTE §5).
-   - **A routed tool the classifier cannot read is HELD.** Not refused — a
-     refusal would be a claim about the invocation there is no basis for — and
-     never passed. The operator answers once, in band, with the tool and its
-     input in front of them.
-   - **And on that leg a REFUSAL is a hold too** (bl-1772). The class is the
-     same on both legs; the party the verdict is delivered to is not. A refusal
-     reaches the model as a tool result marked ERROR, and the model is then the
-     only party deciding whether to try again differently — which it did: a
-     bare `rm -f <dir>/*` was refused destructive, the model probed the
-     confinement over three steps, ran `cd <dir> && rm -f -- *`, and 115 MB
-     went from another machine with no hold, no attention item and nothing the
-     operator could have answered. In band is the right answer on the machine
-     the operator is sitting at, where the blast radius is in front of them; it
-     is not an answer on a leg they cannot see. So the routed leg **asks**, and
-     that is also the only way an operator can say *yes* to the one destructive
-     act a foot exists to make safe — freeing disk on a server. Under a refusal
-     there is nothing for `answer` to release. The mapping runs one way only: a
-     hold is softened into a refusal nowhere, and an operator's own once-answer
-     of `refuse` stands, because they made that decision.
+   - **A routed tool the classifier cannot read is opaque, and opaque passes**
+     (bl-42c7). It was held, on the argument that a refusal would be a claim
+     about the invocation there is no basis for; with no hold there are two
+     verdicts, and the shipped one is pass. The operator who knows what the
+     tool reaches says so in a `rules:` row.
+   - **A refusal is in band on every leg, and what that gives up is stated**
+     (bl-42c7, reversing bl-1772). A refusal reaches the model as a tool
+     result marked ERROR, and the model is then the only party deciding
+     whether to try again differently — which, measured, it did: a bare
+     `rm -f <dir>/*` was refused destructive, the model probed the confinement
+     over three steps, ran `cd <dir> && rm -f -- *`, and 115 MB went from
+     another machine. bl-1772's fix was to hold a routed refusal for the
+     operator. **The owner has ruled that no tool call ever parks for an
+     operator answer, so that fix is gone.** What remains on a routed leg is
+     the classifier (the next bullet is what made the `cd` chain classify
+     like the direct form), the refusal's own paragraph telling the model not
+     to rephrase and to ask the operator in prose, and the far machine's own
+     OS confinement. A rephrasing the ruleset does not read as loss is not
+     stopped here. An operator who wants a destructive act on a foot says so
+     in the workspace's table, standing; there is no per-call yes.
    - **The command line is read whole, and the writable root is not on the
      other machine** (bl-1772). The evasion above was not cleverness, it was an
      operand test that meant nothing on a foot: a relative operand resolved
@@ -723,9 +727,8 @@ mediation.
      direct form because both are judged against the same nothing, with no
      modelling of `cd` and no glob expansion anywhere.
    - **And a name the operator has stated a reach for is classified by
-     that statement** (bl-b65d). A held-every-call tool is a park answered
-     by reflex, which is the failure mode a gate exists to avoid, and the
-     tools that hold forever are the ones with nothing to read: an MCP tool
+     that statement** (bl-b65d). The tools with nothing to read are opaque on
+     every call: an MCP tool
      reaches this control as a routed name with an input its server's schema
      shaped (`box2_read_log {"path": …}`, thrall DESIGN §6 / REMOTE §5.4),
      so there is no command line and never will be. (The `{"url": …}` shape
@@ -745,29 +748,24 @@ mediation.
      can never soften a `rm -rf` the line itself classifies. Only the
      operator's rows answer a name — the shipped ruleset states what a
      *program on a command line* reaches, which a routed tool name is not.
-     **And the hold says all of this**: the parked sentence spells the row
+     **And the opaque sentence says all of this**: it spells the row
      to write, with the tool's own name in it and the class words the file
-     accepts, because a remedy the operator has to go and find is not one.
+     accepts.
      **A key ending in the `_` that separates a client from its tool vouches
-     for the whole box** (bl-1772): measured, the per-name row alone
-     inverted the incentive — a box advertising three narrow,
-     argument-checked, path-confined tools drew a park on every call while a
-     box advertising one raw shell ran unattended, so the safer tool
-     document was the punished one, and an operator who noticed would fix it
-     by adding a shell.
+     for the whole box** (bl-1772).
 
    - **And an input that names an address is read exactly as a command line
      is** (bl-c6f0). The row above is the way out for a tool this control can
      say nothing about; a fetch tool is not that tool. Its input names a `url`
      (or `urls`), and reaching an address off this machine is the **definition**
      of the open-world class — network egress — so the lane classifies it
-     open-world rather than parking it. This is the same move as item 1's, on
+     open-world rather than opaque. This is the same move as item 1's, on
      the other operand a routed schema carries: an operand is what the
      invocation points at, never an assertion it makes about its own effect,
      which is the inference bl-72bd deleted and nothing here revives. Three
      bounds keep it honest. It is asked **after** the command line and after
      the operator's row, so neither is softened by it. It answers only for an
-     input that actually names an address; anything else keeps the hold. And it
+     input that actually names an address; anything else stays opaque. And it
      can only ever answer open-world — no shape of input reaches `read` by this
      path. **What it does not solve** is a tool whose input names a url and
      whose act is wider than fetching it, a delete keyed on a resource address:
@@ -800,11 +798,11 @@ mediation.
      program is the same envelope with its list written as it runs), and
      `python` carries an intrinsic row of its own.
 
-     **What actually parked the conversation this ruling came from was neither
-     half.** `multi_tool` stood in the shipped worker grant with no row in the
-     intrinsic map, so it fell to the routed lane — the lane for tools on
-     machines this control cannot see into — and held on every call; the
-     operator saw a question with tool calls and no reply. The instance is gone
+     **What actually stalled the conversation this ruling came from was
+     neither half.** `multi_tool` stood in the shipped worker grant with no row
+     in the intrinsic map, so it fell to the routed lane — the lane for tools
+     on machines this control cannot see into — and was opaque on every call,
+     which then held. The instance is gone
      with the name, and the **class** is now guarded rather than fixed
      (`tests/litany_grant.rs`): every name the pinned litany's own grant
      carries, read out of a workspace `litany new` really authors, must
@@ -817,7 +815,7 @@ mediation.
      module, schema or skill ships for it, and `tool_host::subject::performs`
      — which is `BUILTIN_TOOLS` minus the server acts — does not hold it
      either. So a workspace whose grant still names it does not execute an
-     envelope when the operator passes the hold; it gets an in-band refusal
+     envelope; it gets an in-band refusal
      from the worktree lane. There is nothing for a fold to judge, and the
      defect is entirely in the durable grant, which DESIGN §8.6's birth prune
      now converges.
@@ -825,15 +823,16 @@ mediation.
    And **the fall-off is deleted structurally, not fixed**: names are folded
    into a closed enum before anything classifies them and matched exhaustively,
    so no future arm can land a name in a passing class by default (DESIGN §12,
-   `src/control/classify/`). A workspace that wants the open answer back writes
-   `table:` / `  opaque: pass` — one line, the same severability as every other
-   row.
+   `src/control/classify/`). A workspace that wants the class closed writes
+   `table:` / `  opaque: refuse` — one line, the same severability as every
+   other row.
 
 2. **The enforcement point is litany's shipped tool-control seam — no new
    primitive anywhere.** The pinned 0.0.8 already carries it (litany ARCH
    §3.3 *Tool control*, bl-de6d): `workflow.yaml`'s `tool_control:` names one
    executable consulted before every granted invocation executes, answering
-   `pass` / `refuse` / `hold`, failing closed. yog supplies that executable —
+   `pass` / `refuse` / `hold`, failing closed (yog answers the first two and
+   never the third, item 5). yog supplies that executable —
    a world-tools re-exec shim of the yog binary (DESIGN §16.4's pattern) —
    and authors the block onto each workspace's `config/default` at every
    start, through litany's own config verb — the nested *template* route this
@@ -860,108 +859,60 @@ mediation.
    the front door, budgets and depth) and are never re-adjudicated: the
    control rules host effects, not deliveries.
 
-4. **Every fact is durable, and the control writes none of them.** The
-   *request* is litany's hold mark (`refs/litany/held/<agent-id>` — id,
-   tool, reason). *Standing policy* is per-workspace config, severable:
-   absence is the shipped defaults of item 6. *Answers and floors* — a hold
-   approved or denied once, a conversation's auto-approval revoked — are
+4. **Every fact is durable, and the control writes none of them.**
+   *Standing policy* is per-workspace config, severable:
+   absence is the shipped defaults of item 6. *Floors* — a conversation's
+   auto-approval revoked — are
    boundary actions whose `ops.jsonl` rows are at once the audit and the
    fold the control reads (the §4.9 monitor's own pattern: no new durable
-   artifact). The control is side-effect-free per consult — the seam demands
-   it, since release is re-adjudication — so it reads everything and writes
+   artifact). The control is side-effect-free per consult, so it reads
+   everything and writes
    nothing. Every fact survives driver exit and revival by construction:
-   marks, config, ops rows. GUI and headless answer through the same §4.8
-   boundary variants; parity is the compile gate, not review.
+   config, ops rows. GUI and headless act through the same §4.8
+   boundary variants; parity is the compile gate, not review. There is no
+   *request* fact since bl-42c7: nothing parks, so litany's hold mark is
+   written by no verdict yog gives and read by nothing in yog.
 
-5. **"Ask" with no human at the window is a park, and a deny never stops an
-   agent.** A `hold` parks the branch: the driver exits, nothing at or past
-   the held call ran, the drone costs nothing while it waits, and the board
-   renders the ball waiting at its gate — attention, not deadlock. A `refuse`
-   is an in-band decline the model reads and steps past. **No enforcement
+5. **There is no "ask": two verdicts, and a deny never stops an agent**
+   (owner's ruling, bl-42c7). A call passes or it is refused; none parks for
+   an operator's answer, and the answer gesture, its scopes, the hold mark's
+   reader and the held attention item are deleted rather than kept as dead
+   paths. A `refuse` is an in-band decline the model reads: it says the call
+   was refused, that no approval is waiting, not to retry or rephrase it or
+   reach the same outcome another way, and to ask the operator in plain prose
+   and stop. The operator's reply is an ordinary message. **No enforcement
    path ever calls stop**: `litany stop` mid-tool-window permanently wedges
    the branch (litany bl-b98d), so a deny that stopped would brick the drone
-   it means to protect — the wedge is routed around, not depended on. And no
-   modal exists anywhere: attended and unattended are one flow — the
-   attention item is answered in seconds or in hours, so attendance is
-   latency, not a mode, and the interactive/armed policy split dissolves.
+   it means to protect. And no modal exists anywhere: attended and unattended
+   are one flow, now with nothing to attend to.
 
-6. **One default table, and it passes everything but loss, credentials and
-   the unreadable** (amended by bl-1ef1, then bl-72bd): read, target write,
-   process, open-world → pass; destructive, secret → refuse; opaque → hold. The parked
-   open-world default made the operator answer for every `python` and every
-   fetch, and an approval given by reflex is the failure mode a gate exists to
-   avoid — so **a hold is imposed, never standing**: a workspace writes one
-   `table:` row to get the park back, and the §4.9 monitor's floor aims one at
-   the conversation that earned it. Destructive and secret keep refusing;
-   those two are what an unattended drone must not decide for itself, and the
-   third — opaque — is the one case where nobody knows what is being decided,
-   which is why bl-1ef1's argument (an approval given by reflex is worthless)
-   does not reach it.
-   Once-answers are scoped to the held `tool_use` id (provider-unique, so a
-   once-grant needs no consumption and cannot race); persistent answers are
-   policy rows. Revocation binds at the next consult — a verdict already
-   passed runs its one call, because recalling it mid-window is the wedge
-   above.
+6. **One default table, and it passes everything but loss and credentials**
+   (amended by bl-1ef1, bl-72bd, then bl-42c7): read, target write,
+   process, open-world, opaque → pass; destructive, secret → refuse. Every
+   class that held now passes, and the two that refused still refuse, on the
+   server's own leg and a routed one alike. **Those two rows are the default
+   pending the owner's confirmation**, kept as two table rows so flipping
+   either is one edit in one place. A workspace overrides any row in
+   `capability.yaml`'s `table:`; a row naming `hold` is not a row and
+   contributes nothing. Revocation binds at the next consult — a verdict
+   already passed runs its one call, because recalling it mid-window is the
+   wedge above.
 
-   **And an answer has a SCOPE, because a verdict with none makes the operator
-   re-answer a class of call forever** (bl-94a5). Measured: eleven holds and
-   eleven releases in one conversation, every one of them the same narrow
-   routed tool at the same reach, six of them the same tool with six different
-   paths. Every comparator's approval prompt offers a scope and this one
-   offered none. Three, and only the three the boundary can actually enforce:
-
-   - **call** — the held `tool_use` id. Today's answer, and the **default**:
-     the narrow reading is the one an operator gets without thinking about it,
-     and a wider one is typed on purpose (`--scope`, `/answer pass --scope
-     conversation`).
-   - **conversation** — the **class** of the held call over that conversation
-     and its whole descent, matched by the same descent prefix the floor is.
-   - **workspace** — that class over every conversation in the workspace the
-     answer was given in.
-
-   **The class is the tool AND its reach** (`<tool>@<class>`), never the tool
-   alone: a `Bash` released for a read must not carry a later destructive line,
-   so half the key is the thing the classifier computed. Both wide scopes are
-   ops rows like the once-answer — same trail, same fold, no fourth durable
-   artifact — keyed on the class, and on the answering conversation or the
-   answering workspace.
-
-   Three rules bound them, and not one of them is a new floor:
-
-   - **Loss and credentials take `call` only.** Those are exactly the two
-     classes the shipped table refuses outright, so answering one is the
-     operator overriding the strictest thing the control says: a decision
-     about the call in front of them, never about calls to come. The refusal
-     names the way to make it standing anyway — a `capability.yaml` row, which
-     lives where policy is read and deleted. That is the existing floor
-     answering a new question.
-   - **A raised floor suspends every standing answer.** §4.9's fifth rung means
-     *walk me through each call from here*, and a standing grant is precisely
-     the auto-approval it revoked. It is also what makes a standing answer
-     revocable at all: `/revoke` parks the next call of the class, the operator
-     answers it again at the same scope, `/restore` lowers the floor. No new
-     verb, and the precedence rule *is* the revocation path.
-   - **Nothing permanent is an answer.** A grant that outlives the trail
-     belongs in the workspace's own `capability.yaml`, where an operator reads
-     it and deletes it. The boundary will not write one for them, because a
-     policy row states *what a tool reaches* and only the operator can say
-     that.
-
-   **And what the model is handed on a refusal is stated** (bl-94a5). It used
-   to be the classification sentence and nothing else — which reads as a
+   **What the model is handed on a refusal is stated** (bl-94a5, bl-42c7). It
+   used to be the classification sentence and nothing else — which reads as a
    correctable error, and a measured run answered one by probing the
    confinement over three steps and finding a spelling that passed. The
-   refusal now says who decided, **how far the decision stands**, and that
-   retrying, rephrasing and reaching the same outcome by another command,
-   another tool, another path or a change of working directory are all inside
-   it. It never invites a rephrasing and never offers a way round: the way
-   forward is the operator's. This does not soften the routed-destructive
-   ruling — a destructive routed call is *held* for the operator, not refused
-   in band — it states what a refusal means wherever one is still the answer.
+   refusal now says that retrying, rephrasing and reaching the same outcome by
+   another command, another tool, another path or a change of working
+   directory are all inside it, and that the way forward is to ask the
+   operator in prose. It never invites a rephrasing and never offers a way
+   round. **A sentence is not a floor**: the measured rephrase happened against
+   a refusal, and item 1 states what no longer stands behind this one.
 
 7. **The monitor's fifth rung now has its substrate** — and, since bl-94b4,
    its writer. Revoke-auto-approval (§4.9) is a boundary action writing a
-   per-conversation floor — every class above read adjudicates to hold, over
+   per-conversation floor — every class above read is **refused** (bl-42c7; it
+   held), over
    that conversation and its whole descent — into the same ops-row fold,
    spelled `/revoke` and `/restore`, latest row winning. The division of
    labor is permanent: the capability boundary rules what an agent may ever
@@ -972,17 +923,16 @@ mediation.
    calls are the agent's acts and the floor reaches them — but the *compactor*
    is a descendant too, and its `write_summary` / `mark_for_deletion` are the
    two names litany injects from the calling role's own procedure and that its
-   shipped `providers.yaml` says are "never declarable here". Holding one put a
-   decision with no decision in it into the operator's queue — they have no
-   basis to judge an act they did not ask for — and, until they answered it,
-   the floored conversation could not compact, so a long one stalled on context
+   shipped `providers.yaml` says are "never declarable here". Flooring one
+   would leave the floored conversation unable to compact, so a long one would
+   stall on context
    rather than on policy under exactly the policy an operator sets when they
    are most worried. A floor is a statement about what the AGENT may do to the
    world; that pair touches the conversation's own compactor branch and nothing
    else, which is the argument item 3's grant ruling (bl-52b7) already makes
    for the same pair: machinery is confined by construction, not by
    adjudication. The exemption is the floor's alone — the workspace table still
-   rules the pair, so `target-write: hold` still parks it.
+   rules the pair, so `target-write: refuse` still refuses it.
 
 8. **The threat model, stated honestly.** The ambient PATH rides beneath the
    world's prepend; the network is unconfined; brazen credentials are
@@ -990,7 +940,7 @@ mediation.
    paths reach the whole host. Rule-based classification bounds *accident
    and casual drift*, not adversarial evasion — an allowed `cargo run`
    executes arbitrary `build.rs` under a pass. The defense is layered by
-   design: unmatched effects fail to a hold (this section), sustained drift
+   design: unmatched effects fail to the wider class (this section), sustained drift
    is the monitor's job (§4.9), and evasion is the OS-confinement layer's —
    platform facilities, platform-explicit (Linux's bubblewrap landed as
    yog's per-drone envelope, DESIGN §8.6/bl-bca4; litany's reserved v1.1
@@ -1001,8 +951,8 @@ mediation.
 
 9. **Implementation** (yog only — litany, balls, and brazen file nothing):
    bl-fec8 (the control shim, classifier, judgment fold, template
-   authoring) → bl-765d (the policy config, hold-answer boundary actions,
-   parked-branch attention, the confinement-required refusal; blocks
+   authoring) → bl-765d (the policy config, the confinement-required refusal — and the
+   hold-answer actions and parked-branch attention bl-42c7 removed; blocks
    bl-66fb's armed loop) → bl-94b4 (the §4.9 revoke rung, landed as the floor
    writer over bl-fec8's reader, coordinating bl-8da1 by ruling — its ladder
    config gains the rung; its internals are untouched). V4 arms behind
@@ -1490,8 +1440,8 @@ Named so they stay refused:
   requires it and the platform lacks it, arming refuses.
 - **No permission modal and no second adjudicator** (§4.11). One enforcement
   seam (litany's tool control), one control (yog's shim), one policy home
-  per fact. "Ask" is a park rendered as attention, never a prompt that
-  blocks a fleet; "deny" is an in-band decline the model steps past; no
+  per fact. There is no "ask" (bl-42c7): nothing parks and nothing prompts;
+  "deny" is an in-band decline the model steps past; no
   enforcement path ever stops an agent (the stop-mid-window wedge, litany
   bl-b98d, is routed around, not depended on). Role grants stay whole-pool:
   tool-name narrowing is theater when `bash` is every effect class at once,

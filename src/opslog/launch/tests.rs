@@ -46,7 +46,6 @@ fn agent(id: &str, name: Option<&str>, state: AgentState, call_start: Option<i64
         budget_oid: None,
         abandoned_oid: None,
         notify_oid: None,
-        held: None,
         goal_ball: None,
         name: name.map(str::to_owned),
         title: None,

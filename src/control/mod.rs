@@ -5,8 +5,8 @@
 //! **The enforcement point already shipped upstream.** Pinned litany carries the
 //! seam (its ARCH §3.3 *Tool control*): `workflow.yaml`'s `tool_control:` names
 //! one binary, hands it the `tool_use` block plus the calling role and agent id
-//! on stdin, and reads one verdict — `pass`, `refuse`, `hold` — off its stdout,
-//! failing closed. yog's whole job is to *be* that binary. No new primitive is
+//! on stdin, and reads one verdict off its stdout, failing closed. The seam
+//! reads three words; yog speaks two of them, `pass` and `refuse` (bl-42c7). yog's whole job is to *be* that binary. No new primitive is
 //! asked of anyone, and role grants stay exactly as litany ships them: grants
 //! are litany's structure, this is yog's policy.
 //!
@@ -14,19 +14,18 @@
 //!
 //! 1. **Classify** the invocation into the effect vocabulary ([`classify`]) —
 //!    invocations, never tool names, because `bash` is every class at once.
-//! 2. **Judge** the class by the shipped table folded with the operator's own
-//!    answers ([`judge`]).
+//! 2. **Judge** the class by the workspace's table under whatever floor stands
+//!    over the conversation ([`judge`]).
 //!
-//! **It writes nothing, ever.** A hold is released by re-adjudication on the
-//! next drive, so a consult with a side effect would answer differently the
-//! second time; and every fact it needs already has a durable home elsewhere —
-//! litany's hold mark, yog's ops trail, the shipped defaults. That is also why
-//! it never calls stop: a stop mid-tool-window wedges the branch permanently
-//! (litany's own bl-b98d), so a refusal is an in-band decline the model steps
-//! past and an "ask" is a park that costs no process and no tokens. There is no
-//! modal in either frontend, and no attended/unattended split — the attention
-//! item is answered in seconds or in hours, so attendance is latency, not a
-//! mode.
+//! **Nothing parks** (bl-42c7). A call passes or is refused in band, and the
+//! refusal tells the model to ask the operator in prose; there is no approval
+//! to wait for, no answer to give and no attended/unattended split.
+//!
+//! **It writes nothing, ever.** Every fact it needs already has a durable home
+//! elsewhere — yog's ops trail, the workspace's policy file, the shipped
+//! defaults. And it never calls stop: a stop mid-tool-window wedges the branch
+//! permanently (litany's own bl-b98d), so a refusal is an in-band decline the
+//! model reads and steps past.
 //!
 //! **What this is not.** Not confinement. The ambient `PATH` rides beneath the
 //! world's prepend, the network is unconfined, and brazen's credentials are
@@ -45,7 +44,6 @@ pub mod bash;
 pub mod ceiling;
 pub mod classify;
 pub mod confine;
-pub mod hold;
 pub mod judge;
 pub mod lex;
 pub mod policy;
@@ -54,7 +52,7 @@ pub mod root;
 pub mod rules;
 pub mod wire;
 
-use judge::Answers;
+use judge::Floors;
 use policy::Policy;
 use root::Root;
 use wire::{Request, Verdict};
@@ -106,14 +104,14 @@ pub struct Consult {
     /// world is unbounded, unpriced, or still under the number (§8.6's last
     /// bullet, bl-4b48). A value rather than a question, because answering it
     /// is a `steps/` walk of every workspace and the judgment below must ask it
-    /// **once per consult** — see [`ceiling::parked`].
+    /// **once per consult** — see [`ceiling::reached`].
     pub ceiling: Option<String>,
 }
 
 impl Consult {
     /// Resolve a consult from the composed world env and the workspace litany
     /// named. Two of its three disk reads are the caller's — the cwd mark and
-    /// the policy file — and the third is [`ceiling::parked`], resolved here
+    /// the policy file — and the third is [`ceiling::reached`], resolved here
     /// because *once per consult* is what §8.6's last bullet asks of it and
     /// this is the one place a consult is made.
     pub fn new(env: &Env, workspace: &Path, cwd: Option<PathBuf>, policy: Policy) -> Consult {
@@ -124,7 +122,7 @@ impl Consult {
             home: env.home_dir(),
             cwd,
             policy,
-            ceiling: ceiling::parked(env),
+            ceiling: ceiling::reached(env),
         }
     }
 
@@ -158,38 +156,20 @@ impl Consult {
 }
 
 /// Adjudicate one invocation: classify it, then judge the class against the
-/// shipped table folded with the operator's own answers. Pure over `consult`
-/// plus one read of the ops trail.
-///
-/// The judgment answers **with the scope it came from** as well as the ruling,
-/// because a refusal has to tell the model how far the decision reaches
-/// ([`reason::verdict`]) — a call, a conversation, or the workspace.
+/// workspace's table under any floor that stands. Pure over `consult` plus one
+/// read of the ops trail.
 pub fn adjudicate(consult: &Consult, request: &Request) -> Verdict {
     let entries = opslog::tail(&consult.state_root, usize::MAX);
-    let answers = Answers::fold(&entries);
     // §3.5's ceiling sits ahead of the table, the floor and the class this
-    // invocation would have landed in: it holds **every** class over every
-    // conversation in the world, so nothing below it can widen what it parks
-    // and nothing below it needs to be asked. Its one exception is the
-    // precedence [`Answers::ruling`] already states rather than a case of its
-    // own — an answer to *this exact* `tool_use` id is the operator looking at
-    // the call in front of them, which outranks every standing policy, and a
-    // world ceiling is the widest standing policy there is. So `/answer pass`
-    // still walks one held call through.
-    if let Some(sentence) = &consult.ceiling
-        && answers.once(&request.id).is_none()
-    {
-        return Verdict::Hold(sentence.clone());
+    // invocation would have landed in: it refuses **every** class over every
+    // conversation in the world, so nothing below it needs to be asked.
+    if let Some(sentence) = &consult.ceiling {
+        return reason::refused(sentence);
     }
     let root = consult.root(&request.agent_id, &entries);
     let classified = classify::classify(request, &root, &consult.policy);
-    let standing = answers.ruling(
-        request,
-        &crate::nav::ws_key(&consult.workspace),
-        classified.effect,
-        &consult.policy,
-    );
-    reason::verdict(standing, request, &classified)
+    let ruling = Floors::fold(&entries).ruling(request, classified.effect, &consult.policy);
+    reason::verdict(ruling, request, &classified)
 }
 
 /// The `world/tools/` shim's process body: read one request, answer one verdict.

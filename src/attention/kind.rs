@@ -15,9 +15,6 @@ pub enum AttentionKind {
     Budget,
     Conflicted,
     Mail,
-    /// A tool invocation is parked at the capability boundary (§6 rule 6,
-    /// §8.6) — the one signal an answer, not an acknowledgement, clears.
-    Held,
     /// **Rule 2's rest was a provider refusal** (bl-b43b) — not a seventh rule
     /// and not a seventh signal: the same firing, said in the word that is
     /// true of it. [`Stopped`](Self::Stopped) is what an operator's own `/stop`
@@ -85,14 +82,6 @@ impl AttentionKind {
             Self::Budget => "exhausted its budget",
             Self::Conflicted => "has a conflicted branch",
             Self::Mail => "has mail queued and no driver taking it",
-            // **The releasing verb is part of the rule** (bl-511d). Every
-            // other clause here names a condition the operator can act on by
-            // reading the row; this one names a condition that *nothing but an
-            // answer clears* (§6 rule 6), and it used to leave the operator to
-            // know which gesture that is. The tool itself is not repeated into
-            // the sentence — `held.tool` is already on the row, and one fact
-            // does not get two homes.
-            Self::Held => "parked a tool invocation for your answer — /answer pass|refuse",
             Self::Refused => {
                 "was refused at the provider — sign a provider in on this workspace with /login"
             }

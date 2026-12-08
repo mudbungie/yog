@@ -110,46 +110,34 @@ fn the_seeded_shim_answers_the_seam_over_real_stdio() {
     assert_eq!(code, 0);
     assert_eq!(out.trim(), r#"{"verdict":"pass"}"#);
 
-    // Leaving the world passes too — the shipped table parks nothing.
+    // Leaving the world passes too.
     let (code, out) = consult(&shim, root.path(), &workspace, &request("curl https://x"));
     assert_eq!(code, 0);
     assert_eq!(out.trim(), r#"{"verdict":"pass"}"#);
 
-    // A park is imposed, not shipped: the monitor's floor over this
-    // conversation, read back off the same trail the boundary writes it to.
-    floor(
-        &yog::world::layout_under(&root.path().join("data/yog"))
-            .state
-            .join("yog"),
-        "amber",
+    // …and so does a routed tool whose input carries no command line: the
+    // control cannot read what it reaches, classifies it opaque, and the
+    // shipped table passes the class (bl-42c7 — it held while there was a hold).
+    let (code, out) = consult(
+        &shim,
+        root.path(),
+        &workspace,
+        &named("box2_install_package", r#"{"name":"curl"}"#),
     );
-    let (code, out) = consult(&shim, root.path(), &workspace, &request("curl https://x"));
-    assert_eq!(code, 0);
-    assert!(out.contains(r#""verdict":"hold""#), "{out}");
-    assert!(out.contains("open-world"), "{out}");
-
-    // …and the floor's own promise, both halves (bl-d118): "everything but a
-    // read waits for you", where a read is what the CALL does. `bash` running
-    // `echo` is a read and still passes under the same standing floor — the
-    // behaviour a live drive read as a broken floor, and it is the gesture's
-    // help working.
-    let (code, out) = consult(&shim, root.path(), &workspace, &request("echo READY"));
     assert_eq!(code, 0);
     assert_eq!(out.trim(), r#"{"verdict":"pass"}"#);
 
     // Loss is declined in band — still exit 0, because a decline is an answer
-    // and a non-zero exit is what the seam reads as a fault.
+    // and a non-zero exit is what the seam reads as a fault. The refusal tells
+    // the model to ask the operator rather than rephrase.
     let (code, out) = consult(&shim, root.path(), &workspace, &request("rm -rf /etc"));
     assert_eq!(code, 0);
     assert!(out.contains(r#""verdict":"refuse""#), "{out}");
+    assert!(out.contains("Ask the operator in plain prose"), "{out}");
 
     // A foot's shell IS a shell (bl-72bd, ruling 2): the same line through a
     // routed name gets the same CLASS the server's own bash just gave it, and
-    // this is the leg that passed it unread for a year. The verdict differs by
-    // one step and deliberately (bl-1772): a refusal is a sentence handed to
-    // the model, which on a machine the operator cannot see is handed to the
-    // one party that can rephrase it — so the routed leg holds and the operator
-    // is asked.
+    // the same verdict — one answer on every leg (bl-42c7).
     let (code, out) = consult(
         &shim,
         root.path(),
@@ -157,11 +145,11 @@ fn the_seeded_shim_answers_the_seam_over_real_stdio() {
         &named("box2_shell", r#"{"command":"rm -rf /etc"}"#),
     );
     assert_eq!(code, 0);
-    assert!(out.contains(r#""verdict":"hold""#), "{out}");
+    assert!(out.contains(r#""verdict":"refuse""#), "{out}");
     assert!(out.contains("destructive"), "{out}");
 
-    // …and the spelling the drive found — a `cd` into the target, so the
-    // operand is a bare glob — is the same act and now classifies as one. The
+    // …and the spelling a drive found — a `cd` into the target, so the
+    // operand is a bare glob — is the same act and classifies as one. The
     // routed leg vouches for no path on the other machine, so there is no
     // "inside the writable root" for a relative operand to land in.
     let (code, out) = consult(
@@ -171,20 +159,29 @@ fn the_seeded_shim_answers_the_seam_over_real_stdio() {
         &named("box2_shell", r#"{"command":"cd /etc && rm -f -- *"}"#),
     );
     assert_eq!(code, 0);
-    assert!(out.contains(r#""verdict":"hold""#), "{out}");
+    assert!(out.contains(r#""verdict":"refuse""#), "{out}");
     assert!(out.contains("destructive"), "{out}");
 
-    // …and a routed tool whose input carries no command line is HELD, never
-    // passed: the control cannot read what it reaches, and says so.
-    let (code, out) = consult(
-        &shim,
-        root.path(),
-        &workspace,
-        &named("box2_install_package", r#"{"name":"curl"}"#),
+    // A floor over this conversation, read back off the same trail the
+    // boundary writes it to, refuses every class above a read. No verdict is
+    // ever `hold`.
+    floor(
+        &yog::world::layout_under(&root.path().join("data/yog"))
+            .state
+            .join("yog"),
+        "amber",
     );
+    let (code, out) = consult(&shim, root.path(), &workspace, &request("curl https://x"));
     assert_eq!(code, 0);
-    assert!(out.contains(r#""verdict":"hold""#), "{out}");
-    assert!(out.contains("opaque"), "{out}");
+    assert!(out.contains(r#""verdict":"refuse""#), "{out}");
+    assert!(out.contains("open-world"), "{out}");
+
+    // …and the floor's own promise, both halves (bl-d118): everything but a
+    // read is refused, where a read is what the CALL does. `bash` running
+    // `echo` is a read and still passes under the same standing floor.
+    let (code, out) = consult(&shim, root.path(), &workspace, &request("echo READY"));
+    assert_eq!(code, 0);
+    assert_eq!(out.trim(), r#"{"verdict":"pass"}"#);
 
     // A request nobody could adjudicate exits non-zero, which fails closed at
     // the seam: the invocation never executes.

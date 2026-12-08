@@ -20,7 +20,6 @@ use crate::boundary::codec::fields::{
     bool_of, list_of, opt, opt_str_of, opt_val, pick, str_of, strings_of, u64_of,
 };
 use crate::context::Fullness;
-use crate::control::hold::Held;
 use crate::git_tree::AgentMark;
 use crate::nav::convs::{Doing, FlightStrip, Seat};
 
@@ -30,11 +29,10 @@ use super::rows::decode::{FLIGHTS, state_of};
 use super::rows::{flight_token, state_token};
 
 /// The §6 marks in badge order — the table both directions read.
-const MARKS: [(&str, AgentMark); 5] = [
+const MARKS: [(&str, AgentMark); 4] = [
     ("notified", AgentMark::Notified),
     ("budget-exhausted", AgentMark::BudgetExhausted),
     ("conflicted", AgentMark::Conflicted),
-    ("held", AgentMark::Held),
     ("abandoned", AgentMark::Abandoned),
 ];
 
@@ -86,18 +84,6 @@ pub(super) fn reply(view: &AgentView) -> Value {
     }
     if let Some(flight) = view.flight {
         map.insert("flight".to_owned(), json!(flight_token(flight)));
-    }
-    if let Some(held) = &view.held {
-        // litany's own three keys — the blob's spelling, not a second one
-        // (`control::hold::parse` reads exactly these).
-        map.insert(
-            "held".to_owned(),
-            json!({
-                "tool_use_id": held.tool_use_id,
-                "tool": held.tool,
-                "reason": held.reason,
-            }),
-        );
     }
     map.insert("present".to_owned(), json!(view.present));
     map.insert("nudgeable".to_owned(), json!(view.nudgeable));
@@ -165,7 +151,6 @@ pub(super) fn view_of(o: &Map<String, Value>) -> Result<AgentView, String> {
         refused: bool_of(o, "refused")?,
         failure: opt_str_of(o, "failure")?,
         marks,
-        held: opt_val(o, "held", held_of)?,
         flight: opt(o, "flight", |o, k| pick(o, k, &FLIGHTS))?,
         present: bool_of(o, "present")?,
         nudgeable: bool_of(o, "nudgeable")?,
@@ -218,22 +203,11 @@ fn doing_token(doing: Doing) -> &'static str {
     }
 }
 
-/// The parked invocation, read back on litany's own three keys.
-fn held_of(v: &Value) -> Result<Held, String> {
-    let o = v.as_object().ok_or("held: not an object")?;
-    Ok(Held {
-        tool_use_id: str_of(o, "tool_use_id")?,
-        tool: str_of(o, "tool")?,
-        reason: str_of(o, "reason")?,
-    })
-}
-
 fn mark_token(mark: AgentMark) -> &'static str {
     match mark {
         AgentMark::Notified => "notified",
         AgentMark::BudgetExhausted => "budget-exhausted",
         AgentMark::Conflicted => "conflicted",
-        AgentMark::Held => "held",
         AgentMark::Abandoned => "abandoned",
     }
 }

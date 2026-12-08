@@ -2,21 +2,20 @@
 //! a name the control implements** (bl-d06c; VISION §4.11 item 1, DESIGN §8.6).
 //!
 //! The classifier folds names into a closed enum and sends everything outside
-//! it to the fail-closed routed lane, whose answer for an input carrying no
-//! command line is `opaque` — which the shipped table **holds**. That is the
-//! right answer for a tool on a machine this control cannot see into, and the
-//! wrong one for a built-in litany grants every worker: the conversation
-//! parks on every single call, the operator sees a question with tool calls and
-//! no reply, and the remedy the hold offers (a `rules:` row naming a class) is
-//! an operator statement about a tool litany itself ships.
+//! it to the routed lane, whose answer for an input carrying no command line
+//! is `opaque`. That is the right answer for a tool on a machine this control
+//! cannot see into, and the wrong one for a built-in litany grants every
+//! worker: the call loses the class its reach earns, so a floor refuses what
+//! is really a read and a workspace that closes `opaque` closes a tool litany
+//! itself ships.
 //!
-//! That is not hypothetical, it is what bl-d06c filed. litany's `multi_tool`
-//! envelope stood in the shipped worker grant with no row here, so a question
-//! that fanned out two `clients get` reads held with nothing to answer. The
-//! name retired upstream (litany bl-99bb, its `docs/DESIGN_CODE_EXECUTION.md`
-//! §5 — the program is the envelope now), which settles that instance and
-//! nothing about the class: the next name added to litany's pool, or a pin bump
-//! that brings one, parks conversations exactly the same way. So the pinned
+//! That is not hypothetical, it is what bl-d06c filed, when the class still
+//! parked: litany's `multi_tool` envelope stood in the shipped worker grant
+//! with no row here. The name retired upstream (litany bl-99bb, its
+//! `docs/DESIGN_CODE_EXECUTION.md` §5 — the program is the envelope now),
+//! which settles that instance and nothing about the class: the next name
+//! added to litany's pool, or a pin bump that brings one, misclassifies the
+//! same way. So the pinned
 //! litany's own grant is read here — out of a workspace `yog litany new` really
 //! authors, never a copy of it in this tree — and every name in it must
 //! classify on the server leg.
@@ -30,7 +29,7 @@
 //! Both directions, like every guard in this repo. The grant must parse to a
 //! non-empty list holding a name we know — a parse that quietly finds nothing
 //! must not pass as green — and a name the map does not hold must still answer
-//! [`Leg::Routed`]. The fail-closed lane is not softened by any of this; it is
+//! [`Leg::Routed`]. The routed lane is not softened by any of this; it is
 //! only kept off the names litany grants.
 // The fixture helpers of an integration-test crate unwrap freely like any test.
 #![allow(clippy::unwrap_used)]
@@ -136,7 +135,7 @@ fn every_name_a_granted_invocation_can_carry_has_an_intrinsic_row() {
             Leg::of(name),
             Leg::Server,
             "`{name}` is granted but has no row in the intrinsic map, so every \
-             call of it classifies opaque and holds — the bl-d06c park. Add its \
+             call of it classifies opaque (bl-d06c). Add its \
              row to `src/control/classify/intrinsic.rs`, choosing the class its \
              reach earns."
         );
@@ -154,7 +153,7 @@ fn every_name_a_granted_invocation_can_carry_has_an_intrinsic_row() {
 /// (bl-d281). `start::grant` converges an existing workspace's `worker` grant
 /// on what this install can actually call, because a grant is durable and a
 /// pin is not — a lineage born before litany retired `multi_tool` kept naming
-/// it, and every call then classified opaque and parked the conversation. The
+/// it, and every call then classified opaque. The
 /// set it prunes against is derived (`litany::cmd::BUILTIN_TOOLS` plus yog's
 /// server acts and `clients`), and this is the direction that catches the
 /// derivation drifting from litany's own file: the grant litany itself

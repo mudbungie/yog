@@ -53,31 +53,6 @@ fn config_views() -> Vec<Reply> {
     ]
 }
 
-/// The §4.11 capability family's receipts, their own list so `receipts` stays
-/// under the length a reviewer can hold: a narrow answer and a widened one,
-/// whose `scope` is the field a client must carry (bl-94a5).
-fn answered() -> Vec<Reply> {
-    use crate::control::judge::{Answer, Ruling, Scope};
-    [
-        Answer::once(Ruling::Hold),
-        Answer {
-            ruling: Ruling::Pass,
-            scope: Scope::Conversation,
-        },
-    ]
-    .into_iter()
-    .enumerate()
-    .map(|(n, answer)| {
-        Reply::Answered(crate::boundary::control::Answered {
-            tool_use: format!("toolu_{n}"),
-            tool: "beta2_read_log".into(),
-            answer,
-            advanced: n == 1,
-        })
-    })
-    .collect()
-}
-
 pub(super) fn receipts() -> Vec<Reply> {
     vec![
         // A non-zero exit on purpose: `ok: false` on an answer is the one
@@ -188,7 +163,6 @@ pub(super) fn receipts() -> Vec<Reply> {
     .into_iter()
     .chain(config_views())
     .chain(logins())
-    .chain(answered())
     .collect()
 }
 

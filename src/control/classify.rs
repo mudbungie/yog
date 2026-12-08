@@ -116,9 +116,8 @@ impl Effect {
 
     /// Every class, once: the six reaches and the absence of one. Derived from
     /// [`REACHES`](Effect::REACHES) rather than written out, so
-    /// [`of`](Effect::of) and [`class_of`](super::reason::class_of) — a word
-    /// read against it and a sentence scanned against it — cannot drift from
-    /// the one list.
+    /// [`of`](Effect::of) — a word read against it — cannot drift from the
+    /// one list.
     pub(crate) fn every() -> Vec<Effect> {
         Effect::REACHES
             .into_iter()
@@ -172,13 +171,12 @@ impl Classified {
 /// writes the conversation's own summary onto its compactor branch and
 /// nominates that same conversation's files, and nothing else.
 ///
-/// It exists for the **floor** ([`judge::Answers::ruling`](super::judge::Answers::ruling))
+/// It exists for the **floor** ([`judge::Floors::ruling`](super::judge::Floors::ruling))
 /// and for nothing else. A floor is a statement about what the AGENT may do to
 /// the world; the compaction procedure is confined by construction rather than
 /// by adjudication — the same argument the grant already makes for it (bl-52b7)
-/// — so a floor that held it would queue the operator a decision with no
-/// decision in it and stall compaction under exactly the policy an operator
-/// sets when they are most worried (bl-a821).
+/// — so a floor that refused it would stall compaction under exactly the
+/// policy an operator sets when they are most worried (bl-a821).
 ///
 /// It reads the closed [`intrinsic::Known`] enum rather than the strings, so
 /// the pair has one home: a rename upstream moves [`intrinsic::Known::of`] and
@@ -190,16 +188,15 @@ pub fn checkpoint(name: &str) -> bool {
     )
 }
 
-/// **Which leg an invocation runs on** (bl-1772). The server's own tools run on
-/// the machine the operator is sitting at; every other name is a tool a
-/// registered machine advertises, executed on that machine (REMOTE §5). The
-/// classifier already folds the two apart, and the *judgment* needs the same
-/// fact, because a refusal delivered to the model is only an answer where the
-/// model is not the party that can walk around it (see
-/// [`Ruling::for_the_operator`](super::judge::Ruling::for_the_operator)).
+/// **Which leg an invocation runs on.** The server's own tools run on the
+/// machine the server is on; every other name is a tool a registered machine
+/// advertises, executed on that machine (REMOTE §5). The judgment is the same
+/// on both (bl-42c7), so the one reader of this is the guard that every name
+/// litany grants has an intrinsic row (`tests/litany_grant.rs`) — a granted
+/// name that fell to the routed lane would lose the class its reach earns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Leg {
-    /// The server's own machine: an intrinsic name, adjudicated in band.
+    /// The server's own machine: an intrinsic name.
     Server,
     /// A machine a foot administers: everything else.
     Routed,

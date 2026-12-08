@@ -210,15 +210,6 @@ pub(super) fn for_each_ref_under(repo: &Path, prefix: &str) -> Result<Vec<u8>, G
     )
 }
 
-/// One blob's bytes by oid — the **value** half of a valued mark (litany ARCH
-/// §3.3: `held` and `cwd` name blobs, the other four name commits).
-/// `for-each-ref`'s `%(contents)` is empty for a blob, so the value is a second
-/// call; it is only ever made for a ref that exists, which is why holds cost
-/// nothing on the ordinary tick where none does.
-pub(super) fn blob(repo: &Path, oid: &str) -> Result<Vec<u8>, GitTreeError> {
-    git(repo, &["cat-file", "blob", oid])
-}
-
 /// The §9.3 config-branch browse reads (§5.1 #17–#18) and the two ancestry
 /// probes beside them — every one of them a call built by [`base_cmd`] here, so
 /// the env scrub is never bypassed by a second doorway.

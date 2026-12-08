@@ -114,15 +114,6 @@ pub enum Action {
     /// The armed loop's family (VISION §4.3, rung V4 item 2) over
     /// [`fleet::Verb`](crate::fleet::Verb) ([`folds`]).
     Fleet(crate::fleet::Verb),
-    /// **Answer the invocation parked at one conversation's capability
-    /// boundary** (VISION §4.11 items 5–6, §8.6) ([`capability`]).
-    AnswerHold {
-        workspace: String,
-        agent: String,
-        /// The verdict **and the scope it stands over** (bl-94a5,
-        /// [`crate::control::judge::Answer`]).
-        answer: crate::control::judge::Answer,
-    },
     /// **Raise or lower one conversation's capability floor** (VISION §4.9's
     /// fifth rung, §4.11 item 7, §8.6) ([`capability`]).
     Floor {
@@ -188,8 +179,8 @@ pub enum Action {
         model: String,
         rates: Option<crate::spend::Price>,
     },
-    /// **Write or delete the §3.5 spend ceiling** (§4.1 `ceiling`; bl-53d1),
-    /// and release what it parked when the number moves back over the
-    /// world's spend ([`spend`]). Micro-USD here, USD on the wire.
+    /// **Write or delete the §3.5 spend ceiling** (§4.1 `ceiling`; bl-53d1).
+    /// It binds at the next consult and releases nothing ([`spend`]).
+    /// Micro-USD here, USD on the wire.
     Ceiling { micro_usd: Option<u64> },
 }

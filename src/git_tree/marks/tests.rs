@@ -28,7 +28,6 @@ fn agent() -> Agent {
         conflicted_oid: None,
         budget_oid: None,
         abandoned_oid: None,
-        held: None,
         notify_oid: None,
         goal_ball: None,
         name: None,
@@ -148,7 +147,6 @@ fn getters_return_oid_or_none() {
         budget: HashMap::from([("c-d".to_string(), "bb".to_string())]),
         abandoned: HashMap::from([("e-f".to_string(), "cc".to_string())]),
         notify: HashMap::from([("g-h".to_string(), "dd".to_string())]),
-        held: HashMap::new(),
     };
     assert_eq!(marks.conflicted_oid("a-b").as_deref(), Some("aa"));
     assert_eq!(marks.conflicted_oid("c-d"), None);

@@ -1,13 +1,12 @@
 //! STORIES **S6-T1** attention-predicates: one fixture per §6 rule, each
 //! asserted true, then false once the matching watermark is written — except
-//! the two that no acknowledgement may answer.
+//! the one that no acknowledgement may answer: rule 5 (mail) self-clears when
+//! a driver drains the inbox, and no watermark may pretend to answer it.
 //!
-//! **The row's premise drifted: §6 has SIX rules, not five.** Rule 6 (`held`)
-//! landed with the capability boundary (§8.6, S15–S17): a tool invocation
-//! parked at the control. It joins rule 5 (mail) as a signal a watermark cannot
-//! clear — "each self-clears when the world moves (a driver drains the inbox;
-//! litany lifts the hold mark on the answer's re-adjudication), and no watermark
-//! may pretend to answer them" (`attention::evidence`).
+//! **Rule 6 (`held`) is retired** (bl-42c7): the capability control parks
+//! nothing, so a hold mark on disk — one an older server's park left behind —
+//! is read by nothing and stirs nothing. Its fixture stays, to pin exactly
+//! that.
 //!
 //! Rule 2 carries **two** fixtures since bl-2194 widened it to *rest*: the
 //! wounded rest (a failed latest step ⇒ `Stopped`) and the clean one (a complete
@@ -89,7 +88,7 @@ fn s6_t1_every_rule_fires_and_only_the_answerable_ones_clear() {
             AgentFixture::new("m-001", "mail\n")
                 .settled(true)
                 .mark(QUIET),
-            // Rule 6 — a tool invocation parked at the capability boundary.
+            // Retired rule 6 — a hold mark an older server left behind.
             AgentFixture::new("h-001", "held\n")
                 .settled(true)
                 .mark(QUIET)
@@ -160,26 +159,8 @@ fn s6_t1_every_rule_fires_and_only_the_answerable_ones_clear() {
     );
     drop(driver);
 
-    // --- Rule 6: the park. Answered, never acknowledged (§8.6).
+    // --- Retired rule 6: a hold mark on disk is nothing this server reads.
     let held_agent = agent_named(&tree, "h-001");
-    let held = held_agent
-        .held
-        .clone()
-        .expect("the hold mark parsed off its blob");
-    assert_eq!(held.tool, "bash");
-    assert_eq!(held.tool_use_id, "tu_1");
-    assert!(unacked(&held_agent).held);
-    assert!(
-        fully_acked(&held_agent).held,
-        "an answer lifts a hold; an acknowledgement never does"
-    );
-
-    // Its evidence set is EMPTY: a park offers a watermark nothing to bite on,
-    // so "an acknowledgement cannot clear it" is a property of the data, not a
-    // branch someone remembered to write.
-    assert!(
-        attention::evidence(&held_agent).is_empty(),
-        "a park is not watermarkable: {:?}",
-        attention::evidence(&held_agent)
-    );
+    assert!(!unacked(&held_agent).any(), "nothing parks, nothing asks");
+    assert!(!fully_acked(&held_agent).any());
 }

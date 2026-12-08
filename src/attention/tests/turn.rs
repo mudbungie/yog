@@ -62,9 +62,8 @@ fn a_deposit_nobody_drives_raises_the_same_turn_on_the_parent() {
 }
 
 /// Only rule 2 is the parent's to take. A dispatched conversation that raised a
-/// notify mark, parked a tool call at the capability boundary or was flagged
-/// still fires — none of those is a turn a parent can take, and a compactor
-/// holding a `rm -rf` for an answer is exactly what the queue is for.
+/// notify mark or was flagged still fires — neither is a turn a parent can
+/// take.
 #[test]
 fn every_other_signal_still_fires_on_a_dispatched_conversation() {
     type Case = (fn(&mut Agent), AttentionKind);
@@ -74,16 +73,6 @@ fn every_other_signal_still_fires_on_a_dispatched_conversation() {
         (
             |a| a.conflicted_oid = Some("c".into()),
             AttentionKind::Conflicted,
-        ),
-        (
-            |a| {
-                a.held = Some(crate::control::hold::Held {
-                    tool_use_id: "toolu_1".into(),
-                    tool: "Bash".into(),
-                    reason: "destructive".into(),
-                });
-            },
-            AttentionKind::Held,
         ),
     ];
     for (mutate, kind) in cases {

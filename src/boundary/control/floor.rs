@@ -9,19 +9,16 @@
 //! ```
 //!
 //! which is at once the audit and the memory the control folds on its next
-//! consult ([`crate::control::judge::Answers`] reads it back). The reader
+//! consult ([`crate::control::judge::Floors`] reads it back). The reader
 //! landed with the shim; this is the writer, and between them the floor is a
 //! *fold over rows* rather than a field anywhere — latest row wins, so the two
 //! directions are one gesture and there is no order to get wrong.
 //!
 //! **Three things it deliberately does not do.**
 //!
-//! 1. *It launches nothing.* Answering a park drives the branch on because an
-//!    answer is about one invocation that is waiting; a floor is standing
-//!    policy, and §4.11 item 6 binds policy at the **next consult**. A restore
-//!    that also drove would spend a process on a conversation that may not be
-//!    parked at all, and the branch a floor *did* park is released by the
-//!    answer gesture that already exists — the one the operator is looking at.
+//! 1. *It launches nothing.* A floor is standing policy, and §4.11 item 6
+//!    binds policy at the **next consult**; a floor parks nothing, so a
+//!    restore has no waiting branch to drive.
 //! 2. *It carries no reason.* The row's reason is the row before it: the
 //!    monitor's own `["yog-monitor",<verdict>,…]` line with its sentence, or a
 //!    `["yog-flag",…]`. Re-typing it here would give one fact two homes, and
@@ -41,12 +38,12 @@ use std::path::Path;
 
 use crate::boundary::dispatch::Deps;
 use crate::boundary::reply::Reply;
-use crate::control::judge::Answers;
+use crate::control::judge::Floors;
 use crate::opslog::{self, OpEntry, Origin, YOG_CONTROL};
 
 /// The ops-row verb naming a per-conversation floor, and its two states.
-/// Mirrored from the fold that reads them, exactly as the once-answer's word
-/// is: the reader owns its grammar, and a test holds the spellings equal.
+/// Mirrored from the fold that reads them: the reader owns its grammar, and a
+/// test holds the spellings equal.
 const FLOOR: &str = "floor";
 const RAISE: &str = "raise";
 const LOWER: &str = "lower";
@@ -78,6 +75,6 @@ pub(crate) fn set_floor(
         client: deps.caller.client.clone(),
     };
     opslog::append(&deps.state_root, &row).map_err(|e| e.to_string())?;
-    let standing = Answers::fold(&opslog::tail(&deps.state_root, usize::MAX)).floored(agent);
+    let standing = Floors::fold(&opslog::tail(&deps.state_root, usize::MAX)).floored(agent);
     Ok(Reply::Floored { standing })
 }

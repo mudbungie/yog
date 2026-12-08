@@ -35,9 +35,9 @@ pub struct AgentFixture {
     /// one (⇒ `Stopped`). `None` writes no step at all, which is also
     /// `Stopped` — "no step has run" and "the step failed" are one state.
     pub complete: Option<bool>,
-    /// The `refs/litany/held/<id>` **blob** body (§8.6): unlike every other
-    /// mark, a hold carries a value — the parked `tool_use`, its tool and the
-    /// control's reason — so the ref points at a blob, not at the branch.
+    /// A `refs/litany/held/<id>` **blob** body — the mark litany's seam writes
+    /// for a parked call. yog parks nothing and reads no such mark (bl-42c7);
+    /// the fixture can still lay one, to pin that it is ignored.
     pub held: Option<String>,
 }
 
@@ -76,9 +76,8 @@ impl AgentFixture {
         self
     }
 
-    /// Park a tool invocation at the capability boundary (§8.6): `tool` named,
-    /// `reason` stated, keyed on `tool_use_id` — the three-field object litany
-    /// writes and `control::hold::parse` accepts.
+    /// Lay a hold mark as litany's seam would: `tool` named, `reason` stated,
+    /// keyed on `tool_use_id`.
     #[must_use]
     pub fn held(mut self, tool_use_id: &str, tool: &str, reason: &str) -> Self {
         self.held = Some(format!(

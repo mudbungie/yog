@@ -261,7 +261,7 @@ pub fn answer(query: &Query, deps: &Deps, ui: &UiState, now_unix: i64) -> Result
         // The price table, the ceiling and the world's ledger (§3.5, bl-53d1)
         // — world facts, addressed to no workspace, answered by the module
         // that also writes them so a read and a receipt are one derivation.
-        Query::Prices => Reply::Prices(super::spend::view(deps, ui, None)),
+        Query::Prices => Reply::Prices(super::spend::view(deps, ui)),
     })
 }
 

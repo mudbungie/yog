@@ -24,8 +24,8 @@
 //! ```yaml
 //! confinement: required        # refuse to fire drones with no OS layer
 //! table:
-//!   open-world: hold           # class → verdict, overriding the shipped row
-//!                              # (this one row is the parked default, back)
+//!   open-world: refuse         # class → verdict (`pass` or `refuse`),
+//!                              # overriding the shipped row
 //! rules:
 //!   python: open-world         # program [qualifying words…] → effect class
 //!   git push: target-write
@@ -201,8 +201,8 @@ impl Policy {
     /// open-world` states one class for everything that client advertises,
     /// while `box2_fetch: open-world` states it for one tool. Measured, the
     /// per-name row alone inverted the incentive: a box advertising three
-    /// narrow, argument-checked admin tools drew a park on every call while a
-    /// box advertising one raw shell ran unattended, so the safer tool document
+    /// narrow, argument-checked admin tools was opaque on every call while a
+    /// box advertising one raw shell was read, so the safer tool document
     /// was the punished one. The separator is what makes the box form
     /// unambiguous — no advertised name ends in it, and a per-tool key like
     /// `box2_read` therefore cannot silently vouch for `box2_read_log`.

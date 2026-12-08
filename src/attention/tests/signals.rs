@@ -21,7 +21,6 @@ fn no_signals_is_no_attention() {
             budget: false,
             conflicted: false,
             mail: false,
-            held: false,
             flagged: false,
         }
     );
@@ -97,35 +96,6 @@ fn abandoned_suppresses_the_rest_signal_from_either_rest() {
         );
         assert!(!att.any());
     }
-}
-
-/// Rule 6 (§8.6): a park is attention, it is not acknowledgeable, and it does
-/// not appear in the evidence a `seen` writes — a watermark over a parked drone
-/// would hide a conversation nothing but an answer can move.
-#[test]
-fn a_park_is_attention_no_acknowledgement_can_quiet() {
-    let mut ag = agent("a");
-    ag.held = Some(crate::control::hold::Held {
-        tool_use_id: "toolu_1".into(),
-        tool: "bash".into(),
-        reason: "bash {\"command\":\"curl x\"} classified open-world".into(),
-    });
-    let att = attention(&ag, &[], "ws", &nothing);
-    assert!(att.held && att.any());
-    assert_eq!(att.kinds(), vec![AttentionKind::Held]);
-    // Every watermark in the world leaves it firing.
-    for kind in [
-        SeenKind::Notify,
-        SeenKind::Stopped,
-        SeenKind::Budget,
-        SeenKind::Conflicted,
-    ] {
-        assert!(attention(&ag, &[], "ws", &acked(kind, "toolu_1")).held);
-    }
-    assert!(
-        evidence(&ag).is_empty(),
-        "a park writes no watermark — there is nothing to acknowledge"
-    );
 }
 
 /// The one home of rule 2's non-watermark gate: the ack (`app::focus`) and the

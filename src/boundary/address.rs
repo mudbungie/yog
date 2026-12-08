@@ -90,7 +90,6 @@ impl Action {
             // Arming writes one config entry and claims nothing; the loop's own
             // spawns and reaps are ordinary `bl` actions and refresh on their own.
             | Action::Fleet(_)
-            | Action::AnswerHold { .. }
             | Action::Floor { .. }
             | Action::Fork { .. }
             | Action::Ack

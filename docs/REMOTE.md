@@ -673,6 +673,41 @@ note** — every path removed or re-typed, the release its deprecation shipped
 in, and what each reader changes — and the ordering above (consumers' mains
 first, then yog, then consumers) is its checklist.
 
+**Major 20 (bl-42c7): the `held` keys are removed, with a dated waiver.** The
+capability control has two verdicts, pass and refuse; no tool call parks for
+an operator answer (DESIGN §8.6, VISION §4.11). Four keys described a parked
+call, each stamped at or below the floor of major 19 on a reply still
+answered, so their removal is a major by the rule above and `PROTOCOL` moves
+19 → 20. The corpus's `floor` moves to 33, the edition the major was cut at.
+
+The migration note:
+
+| Path | What it was | What a reader changes |
+|---|---|---|
+| `reply/agent/held` | the parked invocation on the agent row (`tool_use`, `tool`, `reason`) | stop reading it; delete the held state |
+| `reply/attention/rows/[]/held` | the same object on a queue row | stop reading it; a row has nothing to answer |
+| `reply/acknowledged/rows/[]/held` | the same object on the acknowledgement's rows | stop reading it |
+| `reply/follow/tools/[]/held` | the control's reason on a tool-window entry | stop reading it; an entry is an opening or a closing |
+
+Retired at edition 33 in the same change, no major needed: the op
+`request/answer`, the reply kind `reply/answered` only it earned, and three
+post-floor keys — `held/scopes` on the two queue replies and
+`reply/prices/released`. Two **words** leave their vocabularies with them:
+the signal `held` (queue rows' `signals`) and the mark `held` (the agent
+row's `marks`); a reader that knew them drops a dead arm and one that did
+not reads nothing new.
+
+**The waiver** (owner's ruling, 2026-12-07). The window rule below — listed
+in `corpus::DEPRECATED` in a published release, then three releases — is
+**waived for exactly the four `held` paths in the table above**, and for
+nothing else. The reason: every consumer already reads each of them as
+optional, so no reader of 19 is broken by their absence beyond what the major
+itself declares, and the feature they describe no longer exists, so a
+deprecation window would publish three releases of a key no server can
+populate. The rule stands unweakened for every other path; a later removal
+that wants the same treatment needs its own dated ruling, scoped the same
+way.
+
 **The window rule.** A field or a shape is removed only at a major, only after
 being listed in `corpus::DEPRECATED` — rendered into `shapes.json` as
 `deprecated`, where a consumer reads it — in a **published** yog release, and
@@ -2194,9 +2229,10 @@ and the names it was built for are the shipped ones — `bash`, `read_file`,
 `apply_patch` on the box that holds the worktree. A name outside the server's
 pool is a different act: yog's birth fold prunes the worker grant to what this
 install can call, because a grant is durable and a pin is not and a retired
-built-in left in one parks every call of it. The keep for a foreign name is a
+built-in left in one is misclassified on every call. The keep for a foreign name is a
 `capability.yaml` `rules:` row naming its class — which such a grant needed
-anyway, since without one the §8.6 control classifies it `opaque` and holds. So
+anyway, since without one the §8.6 control classifies it `opaque`, with no
+stated reach. So
 the configuration the lane wants is unchanged in substance and now stated in
 two files instead of one, and a stale grant no longer looks like a deliberate
 one.
@@ -2336,19 +2372,14 @@ Three consequences reach this document, and none of them moves the wire:
 - **Adjudication reads the invocation, and a pinned tool's is unreadable until
   the operator says otherwise.** The call arrives at `yog tool-control` as
   `<client>_<tool>` with an input shaped by the server's schema — no `command`
-  field — so bl-72bd's routed lane classifies it **opaque** and the shipped
-  table holds it: the first call parks for the operator with the tool and its
-  input in front of them. The **immediate** answer is the gesture, widened
-  (bl-94a5): `/answer pass --scope conversation` settles that tool at that
-  reach for the conversation and its descent, `--scope workspace` for every
-  conversation here, so the eleven-holds-for-one-tool run is one release. The
-  **permanent** answer is a `rules:` row in the workspace's `capability.yaml`
+  field — so bl-72bd's routed lane classifies it **opaque**, which the shipped
+  table passes (bl-42c7; it held until the hold was removed, and there is no
+  per-call answer any more). What states the tool's reach is a `rules:` row in
+  the workspace's `capability.yaml`
   keyed on the host-qualified name (bl-b65d), the operator's own statement of
-  what that tool on that box reaches. The two are not the same fact and the
-  boundary will not write the second from the first: an answer says *I have
-  decided about these calls*, a row says *this is what that tool reaches*, and
-  only the operator can say the second — which is also why the row is the one
-  that outlives the trail and is deleted where policy is. It is
+  what that tool on that box reaches — the class a raised floor or a `table:`
+  row then judges. Only the operator can say it, which is why the row is
+  deleted where policy is. It is
   host-qualified because the same server on two boxes is two trust decisions,
   which is what locality-rides-in-the-name already says. A shell-shaped MCP
   tool — one whose input carries `command` — is classified by its line like
@@ -2443,42 +2474,12 @@ the window opening and closing:
      "input": "{\"command\":\"hostname && uptime\"}"}
     {"tool_use": "toolu_01", "exit_code": 0}
 
-**A third transition never reaches disk, and a HELD conversation is not at rest
-(bl-58bb, PROTOCOL 17).** When the capability control answers `hold`, litany's
-seam parks the invocation *before* the executor is entered, so neither file is
-landed and the window above says nothing. The park's one record is the hold
-mark (DESIGN §8.6), which carries the three facts an opening entry carries, and
-the frame now says it:
-
-    {"tool_use": "toolu_02", "tool": "box2_service_status",
-     "held": "box2_service_status {} classified opaque (…)"}
-
-- **`held`'s presence is the park**, `exit_code`'s own discipline on the same
-  entry, so a held call is never also an opening and no two readings disagree.
-- **It is said once per read, off the published row rather than the step's
-  `tools/` subtree** — a park is not a point on the posted→captured ladder, so
-  it keeps a watermark of its own. When the operator answers it the call runs
-  and its opening and closing arrive under this same `tool_use` id, and a
-  follower keyed on that id reads one call going held → posted → complete.
-- **The lane does not end on a park, and that is the half that matters.** A
-  hold is the conversation waiting on the *operator*, and the operator is the
-  person who has this read open: the verb whose whole job is "watch this until
-  it comes to rest" reported nothing happening at the exact moment they were
-  the blocker, and then exited — so a watching or scripted operator saw a clean
-  completion where a routed call was parked with their name on it. On a foot
-  lane every call to a non-shell tool is held, which makes that most of the
-  conversation rather than a corner. The liveness question that opens this lane
-  therefore admits a park beside the lease: the step has not committed, nothing
-  advanced, and `Frame::Over` would be a claim that it had. Rest itself is
-  unchanged — a quiescent conversation with no mark ends the stream exactly as
-  before, and the hold is a distinct kind of stop rather than a new reading of
-  the old one.
-- **The fact existed the whole time and two other reads carried it** — the
-  agent row's `held` and the attention lane's item — which is why this is the
-  live view catching up rather than a new derivation. Nothing new is computed
-  and nothing is stored; the mark is read off the same published row this lane
-  already reads liveness from, on the same look, because a hold is not a state
-  but what a quiescent branch is quiescent *for*.
+**There is no third transition** (bl-42c7, major 20). From `PROTOCOL` 17 an
+entry could carry `held` — the capability control's reason for parking a call
+before the executor was entered — and the lane stayed open across a park. The
+control parks nothing now (DESIGN §8.6), so the key is **removed at major 20**:
+no entry carries it, the codec does not read it, and a conversation is live or
+at rest exactly as its lease says. §3.2 carries the migration note.
 
 - **`exit_code`'s presence is the status**, not a second field: absent is a call
   in flight, present is one whose capture landed. There is no arm for "complete,
@@ -2501,19 +2502,11 @@ the frame now says it:
   *while* it streams. The cut keeps both ends — the head says which command, the
   tail says which invocation of it.
 
-**The capability answer carries its scope (bl-94a5, PROTOCOL 17).**
-`request/answer` and `reply/answered` each gained one string field, `scope`,
-over `call | conversation | workspace` — how far the operator's verdict stands
-(VISION §4.11 item 6). It is **required in both directions**, not
-optional-defaults-to-`call`: an absent field would let the two ends disagree
-about how wide an instruction was, and *wider* is the reading nobody may reach
-by accident. Two shapes and one bump, because the gesture and its receipt are
-one move. Nothing else in the family moves: the held `tool_use` id stays off
-the wire in both directions — it is derived from the hold mark at fire time,
-and an id a caller could quote is an id that went stale a tick ago — and the
-class the wide scopes stand over is derived at the server too, read back out of
-the sentence yog wrote into that mark, so a seat spells a decision and never a
-key.
+**The capability answer is retired** (bl-42c7, edition 33). `request/answer`
+and `reply/answered` — the operator's verdict on a parked call, with the
+`scope` it stood over (bl-94a5) — are gone with the hold they answered. A seat
+that still sends the op hears the in-band refusal any unknown op earns
+(§3.2's retirement rule).
 
 **The lane's subject moved with it: a follow read follows a STEP, not a model
 call.** The server keyed the read on the open `response.json`, which is one
@@ -3339,7 +3332,7 @@ window. Nothing outside that scratch world was touched. Against each claim:
   the seat, and three model calls ran on the inference foot: the first asked
   for `clients load`, the second called the loaded tool, the third wrote the
   reply. The tool call was held by adjudication, released by the operator's
-  `/answer`, and ran on the *other* foot, whose capture came back as the tool
+  answer (the hold and its gesture were removed later, bl-42c7), and ran on the *other* foot, whose capture came back as the tool
   result. `follow` showed the third call's text growing while that foot's
   child was still writing; the steps committed with the far usage.
 - **The sign-in.** `/login` on the qualified row was fired headless — the
@@ -4312,10 +4305,8 @@ rather than carrying a relative spelling.
     where; `OpRow::cwd`/`argv`/drift `stderr`, above; the offer's refusals
     in `dispatch::offer`, which name a file on the server box because the
     remaining act is the operator's own (`run … where the CA lives`), and an
-    offer is operator-grade; and `Held::reason`, the
-    control's sentence about a parked call (`moves to <dest>`), where the path
-    is the drone's own tool input under adjudication — rewriting it would put
-    a different call in front of the operator.
+    offer is operator-grade. (`Held::reason`, the control's sentence about a
+    parked call, was a fifth until bl-42c7 removed the hold.)
 
     **Not residuals at all:** `FileEntry::path` and `WorkDiff`'s per-file
     `path` are repo-relative and always were; `Lineage::files` and
@@ -4327,7 +4318,8 @@ rather than carrying a relative spelling.
     **Identify — leaks, and closed here:** `fleet::Facts`' two, above, and the
     two **refusal strings**, which are reply bodies (`{"ok": false, "error":
     …}`) and had never been swept because the list only ever asked about
-    fields: `control::answer_hold`'s *"nothing is held on X in \<ws path\>"* and
+    fields: `control::answer_hold`'s *"nothing is held on X in \<ws path\>"*
+    (gone with the gesture, bl-42c7) and
     `answer::queue::mark_seen`'s *"no conversation X in \<ws path\>"*. Both now
     say the §3.1 name — which is the token the seat addressed the gesture by,
     so the refusal names what the asker named.
@@ -4989,8 +4981,7 @@ Four rulings came out of it.
   the six inspector reads' address and envelope: the selection's id, its §2.3
   conversation root and the ancestor chain above it, the §3.3 name with its
   addressability rung, the tip the §5.1 #17 governing derivation takes, its own
-  §3.5 liveness, the §6 marks it wears with the parked invocation's own
-  sentence beside them, the §5.1 #28 class in flight anywhere in the
+  §3.5 liveness, the §6 marks it wears, the §5.1 #28 class in flight anywhere in the
   conversation, and the four §8.2 gates (present, nudgeable, stoppable,
   children). Every field is a fold the boundary already owned; nothing was
   derived here for the first time. That is the shape the rest of §9 wants:
@@ -5681,9 +5672,8 @@ holding*.
 - **Nothing was added to `ConvRow`, and nothing was taken off `AgentView`.** The
   ball's fallback was a payload move; it was not needed for the four consumers
   that forced the ruling, and it would have been wrong for the residue. What the
-  forest does not answer is `tip`, `marks`, `held` and `nudgeable` — facts about
-  **one agent** rather than about the list, one of them a git oid and one a
-  parked invocation blob, and putting either on every row of a workspace's forest
+  forest does not answer is `tip`, `marks` and `nudgeable` — facts about
+  **one agent** rather than about the list, one of them a git oid, and putting it on every row of a workspace's forest
   to serve the one row that is selected is the altitude mistake `ConvRow`'s own
   definition (*the projection of one subtree to what the list paints*) exists to
   prevent. They ride a standing `Query::Agent` at the seat — the first window
@@ -6064,7 +6054,8 @@ frame-side state change did not*. That line is retired: bl-1747 crossed the
 other side of it too, so **everything crosses** and the list below is history
 rather than a boundary.
 
-- the §8.2 short verbs — `Stop`, `Scan`, `Nudge`, `AnswerHold`;
+- the §8.2 short verbs — `Stop`, `Scan`, `Nudge` (and `AnswerHold`, until
+  bl-42c7);
 - the ball verbs — `Close`, `Release`, `Move`, `Assign`;
 - the V2 fork cohort — one `Fork` per candidate, in the order composed;
 - the four that paint a sentence — `SetMarks`, `PickModel`, `Retarget`,
@@ -6288,9 +6279,8 @@ holds the derivation and the reasoning; what belongs here is the wire's half:
   and `alignment` already keep there: a reader must never have to tell *no
   failure* from *a failure with nothing to say*. A `bad` tone with no `failure`
   beside it therefore reads as exactly the third thing it is — a call that
-  failed and left no words. The queue row spells it `null`, because that row's
-  own encoder already spells `held` that way and one encoder should not hold two
-  conventions.
+  failed and left no words. The queue row spells it `null`, that row's own
+  convention (set by `held`, which left the row at major 20).
 - **The bump is the rule, not the ledger.** Three shapes gained a field, so §3's
   rule fires; `reply/agent` and `reply/conversations` had also each spent their
   one free move at 2, so the mechanism demanded it independently. Every shape
@@ -6316,8 +6306,8 @@ DESIGN §6 rule 7 holds the derivation and the reasoning. The wire's half:
   strings and a seat that does not know `flagged` still reads the row; §3 says
   as much of every new spelling in an existing vocabulary. The `flag` object
   beside it *is* a gained field, and that is what bumps the version.
-- **`null`, not absent**, matching `held` on the row `held` already spells that
-  way — one encoder, one convention, and this row's convention was set first.
+- **`null`, not absent** — one encoder, one convention, and this row's
+  convention was set first (by `held`, which left the row at major 20).
 - **Two bumps in one unreleased cycle, and that is the ledger's granularity,
   not a second fleet event.** §9.10 raised 3; this raises 4, and neither has
   shipped, so no peer ever spoke 3 and the release carries one number. The
@@ -6887,10 +6877,10 @@ fields above, stamped at the same edition.**
   table's own default), `/price <provider> <model> off` deletes it. The
   receipt is the re-derived `prices` reply.
 - **`Action::Ceiling { usd: Option<f64> }`** — `/ceiling <usd>` and
-  `/ceiling off`. The receipt is the same `prices` reply, and the act's
-  second effect is DESIGN §3.5's release: every conversation the ceiling
-  parked is driven when the number moves back over the world's spend, and
-  the reply carries `"released": <n>` so a seat can say how many woke.
+  `/ceiling off`. The receipt is the same `prices` reply. The act releases
+  nothing (bl-42c7): the ceiling refuses in band and parks no call, so the
+  `released` count the reply carried from edition 19 is retired at edition
+  33 and a moved number binds at the next consult.
   A refusal — a negative number, an unparseable rate, an unknown provider row
   (the workspace's `providers` answer is the roster the seat validates against,
   and the server refuses in band naming it) — rides the `{"ok": false,
@@ -7001,35 +6991,14 @@ mint could not shred on the server's own disk, carrying a certificate to
 another box — still says *by hand*, because naming a verb that does not do the
 act would be a door onto the wrong room.
 
-### 9.26 The held row says which scopes an answer may take (bl-0da6)
+### 9.26 The held row said which scopes an answer may take (bl-0da6) — removed
 
-**The §6 queue row's `held` object gained `scopes`** — the list of scope
-words an answer to that park may take, in the wire's order (`call`,
-`conversation`, `workspace`) — on `reply/attention` and `reply/acknowledged`.
-An addition, so `PROTOCOL` stands at 19 and the edition is 23.
-
-    "held": {"tool_use": "toolu_1", "tool": "Bash",
-             "reason": "Bash {\"command\":\"curl x\"} classified open-world (…)",
-             "scopes": ["call", "conversation", "workspace"]}
-
-Seen on a seat: a shell call parked as `secret`, the seat's ask offering pass
-at all three scopes, the operator choosing a wider one, and the server
-answering *a secret call takes --scope call only* with the call still parked.
-The judge (`Scope::permits`) takes loss and credentials at the call alone and
-every other class at any scope, and the only place that class crossed was the
-reason sentence — which a seat may not parse: the classification rides the
-wire so a seat never re-derives it (§5.5's own words for the `scope` field:
-*the class the wide scopes stand over is derived at the server*). So the
-server says the list outright, and it
-is **computed by the same `permits` that will judge the answer** — the row and
-the ruling are one function, and cannot drift. A sentence that names no class
-(a ceiling park, or a mark yog did not write) offers `["call"]` alone: the
-same fail-closed rule the answer gesture already keeps for a hold that cannot
-say its class. **A seat offers exactly these.** Absent — a server of an older
-edition — a seat may offer all three and be refused, which is the fact before
-the field existed and what §3.2's second obligation says a missing post-floor
-key reads as. Nothing is stored: the hold mark is still litany's three fields,
-and `scopes` is read off the sentence at the encoder.
+**Removed** (bl-42c7). The §6 queue row's `held` object gained `scopes` at
+edition 23, on `reply/attention` and `reply/acknowledged`: the scope words an
+answer to that park could take. Nothing parks and nothing is answered, so
+`scopes` is retired at edition 33 and the `held` object it sat inside is
+removed at major 20 (§3.2's migration note). The section number is kept so
+later sections keep theirs.
 
 ### 9.27 The sign-in catalog is its own read (bl-c6e3)
 

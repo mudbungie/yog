@@ -42,22 +42,10 @@ pub(super) fn queue() -> Vec<crate::boundary::answer::queue::QueueRow> {
             display: "Cobalt".into(),
             state: AgentState::Stopped,
             uncertain: false,
-            signals: vec![
-                AttentionKind::Held,
-                AttentionKind::Mail,
-                AttentionKind::Flagged,
-            ],
+            signals: vec![AttentionKind::Mail, AttentionKind::Flagged],
             preview: "p".into(),
             age_secs: 5,
             pending: 2,
-            held: Some(crate::control::hold::Held {
-                tool_use_id: "toolu_1".into(),
-                tool: "Bash".into(),
-                // A real sentence, so the corpus pins `scopes` the way a live
-                // row spells it (bl-0da6): a class the wide scopes stand over.
-                reason: "Bash {\"command\":\"curl x\"} classified open-world (reaches the network)"
-                    .into(),
-            }),
             // The `refused` signal's words (bl-9b88): the corpus pins the
             // sentence beside the class, since a class alone is what the live
             // sighting already had.
@@ -80,7 +68,6 @@ pub(super) fn queue() -> Vec<crate::boundary::answer::queue::QueueRow> {
             preview: String::new(),
             age_secs: 0,
             pending: 0,
-            held: None,
             failure: None,
             flag: None,
         },
@@ -176,13 +163,11 @@ pub(super) fn listings() -> Vec<Reply> {
                 micro_usd: 4_250_000,
                 unpriced_tokens: 12,
             }),
-            released: Some(2),
         }),
         Reply::Prices(PricesView {
             rows: vec![],
             ceiling: crate::spend::Ceiling::default(),
             spent: None,
-            released: None,
         }),
         Reply::Attention(queue()),
         Reply::Ops(trail::ops()),

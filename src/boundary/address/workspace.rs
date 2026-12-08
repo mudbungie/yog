@@ -70,7 +70,6 @@ impl Action {
             | Action::DeleteAgent { workspace, .. }
             | Action::MarkSeen { workspace, .. }
             | Action::Pin { workspace, .. }
-            | Action::AnswerHold { workspace, .. }
             | Action::Floor { workspace, .. }
             // The sign-in names the wall its child runs in (REMOTE §8.3): the
             // workspace whose agents will read the credential, not a focus.

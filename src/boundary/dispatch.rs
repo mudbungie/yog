@@ -161,11 +161,8 @@ pub fn dispatch(deps: &Deps, ui: &mut UiState, ts: &str, action: &Action) -> Res
         // `cadence.yaml` entry. The loop itself is a thread, already running
         // and already finding nothing to do.
         Action::Fleet(verb) => fleet::dispatch(deps, ts, ws, verb),
-        // The §8.6 capability family's one writer: the once-answer row, then
-        // the releasing `advance`.
-        Action::AnswerHold { answer, .. } => control::answer_hold(deps, ts, ws, agent, *answer),
-        // The same family's other writer (VISION §4.9's fifth rung): standing
-        // policy for a whole descent, one row, nothing launched.
+        // The §8.6 capability family's one writer (VISION §4.9's fifth rung):
+        // standing policy for a whole descent, one row, nothing launched.
         Action::Floor { raised, .. } => control::set_floor(deps, ts, ws, agent, *raised),
         // The trail's own two operator verbs (§4.2, bl-c417): the same one
         // bodies the frame's ops pane calls ([`crate::opslog::ack`]/[`clear`]).
@@ -227,12 +224,12 @@ pub fn dispatch(deps: &Deps, ui: &mut UiState, ts: &str, action: &Action) -> Res
         // the intake here is one thread for the whole world.
         Action::Route(verb) => routing::route(deps, ts, verb),
         // The §3.5 spend family (bl-53d1): the table's write-through and the
-        // ceiling's, the second releasing what the number parked.
+        // ceiling's.
         Action::Price {
             provider,
             model,
             rates,
         } => Ok(super::spend::price(deps, ui, provider, model, *rates)),
-        Action::Ceiling { micro_usd } => Ok(super::spend::ceiling(deps, ui, ts, *micro_usd)),
+        Action::Ceiling { micro_usd } => Ok(super::spend::ceiling(deps, ui, *micro_usd)),
     }
 }

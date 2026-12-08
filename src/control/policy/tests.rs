@@ -32,12 +32,20 @@ fn a_table_row_overrides_one_class_and_leaves_the_rest() {
     assert_eq!(policy.ruling(Effect::OpenWorld), Ruling::Refuse);
     assert_eq!(policy.ruling(Effect::Read), Ruling::Pass);
     assert_eq!(policy.ruling(Effect::Destructive), Ruling::Refuse);
-    // The parked default the shipped table used to carry is exactly one row —
-    // an operator who wants to answer for every fetch writes it and nothing
-    // else moves.
-    let parked = Policy::parse("table:\n  open-world: hold\n");
-    assert_eq!(parked.ruling(Effect::OpenWorld), Ruling::Hold);
-    assert_eq!(parked.ruling(Effect::Process), Ruling::Pass);
+    assert_eq!(policy.ruling(Effect::Process), Ruling::Pass);
+}
+
+/// bl-42c7: `hold` named a verdict that no longer exists, so a row spelling it
+/// is not a row — the class keeps whatever stood before the line, exactly as
+/// any other word this control does not know.
+#[test]
+fn a_row_naming_hold_is_not_a_row() {
+    let policy = Policy::parse("table:\n  open-world: hold\n  destructive: hold\n");
+    assert_eq!(policy, Policy::default());
+    assert_eq!(policy.ruling(Effect::OpenWorld), Ruling::Pass);
+    assert_eq!(policy.ruling(Effect::Destructive), Ruling::Refuse);
+    let later = Policy::parse("table:\n  open-world: refuse\n  open-world: hold\n");
+    assert_eq!(later.ruling(Effect::OpenWorld), Ruling::Refuse);
 }
 
 #[test]

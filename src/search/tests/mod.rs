@@ -59,7 +59,6 @@ fn agent(id: &str, name: Option<&str>) -> Agent {
         budget_oid: None,
         abandoned_oid: None,
         notify_oid: None,
-        held: None,
         goal_ball: None,
         name: name.map(str::to_owned),
         title: None,

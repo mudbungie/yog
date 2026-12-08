@@ -112,26 +112,12 @@ fn a_wounded_rest_does_not_say_it_came_to_rest() {
         "stopped without finishing — your turn"
     );
     assert_eq!(
-        crate::attention::row_says(&[AttentionKind::Stopped, AttentionKind::Held]),
+        crate::attention::row_says(&[AttentionKind::Stopped, AttentionKind::Flagged]),
         format!(
             "stopped without finishing — your turn; {}",
-            AttentionKind::Held.says()
+            AttentionKind::Flagged.says()
         )
     );
-}
-
-/// **Nothing but an answer clears a park** (§6 rule 6), so the clause names
-/// the gesture that gives one. Every other rule states a condition an operator
-/// can act on from the row; this one used to state a condition and leave the
-/// verb to be known.
-#[test]
-fn the_held_word_names_the_verb_that_releases_it() {
-    let said = AttentionKind::Held.says();
-    assert!(said.contains("/answer"), "{said}");
-    assert!(said.contains("pass"), "{said}");
-    assert!(said.contains("refuse"), "{said}");
-    // The tool is not repeated into the sentence: `held.tool` is on the row.
-    assert!(!said.contains("bash"), "{said}");
 }
 
 /// **Rule 2's rest, said in the other true word** (bl-ebef). litany 0.0.11

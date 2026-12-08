@@ -95,7 +95,7 @@ impl FileIo for FakeFs {
 /// worker tool pool included: yog grants nothing on top (§8.1, bl-7fc8).
 ///
 /// A hand copy, so it drifts — it stood a pin behind litany's own grant
-/// until bl-d06c. What the drift can no longer cost is a parked conversation:
+/// until bl-d06c. What the drift can no longer cost is a misclassified tool:
 /// `tests/litany_grant.rs` reads the grant out of a workspace `litany new`
 /// really authors and holds it against the classifier's intrinsic map, so the
 /// fact this constant approximates is checked against litany and not

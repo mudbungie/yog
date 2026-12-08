@@ -60,6 +60,14 @@ pub(crate) const RETIRED: &[&str] = &[
     "request/enroll",
     "reply/enrolled",
     "reply/doctor/rendezvous",
+    // bl-42c7: the answer gesture, the receipt only it earned, and the
+    // post-floor keys that existed for a parked call. The `held` objects the
+    // two `scopes` sat inside went at major 20 (REMOTE §3.2).
+    "request/answer",
+    "reply/answered",
+    "reply/attention/rows/[]/held/scopes",
+    "reply/acknowledged/rows/[]/held/scopes",
+    "reply/prices/released",
 ];
 
 /// One wire shape: an `op` token on the request side, a reply `kind` on the

@@ -103,14 +103,12 @@ pub const YOG_DRIFT: &str = "yog-drift";
 /// every error class having one).
 pub const YOG_STEP: &str = "yog-step";
 
-/// `argv[0]` of a **capability-answer** line (§8.6): the operator's answer to a
-/// held tool invocation, or a per-conversation floor raised or lowered. These
-/// rows are at once the audit and the memory the capability control folds on
-/// read (`["yog-control","answer",<tool-use-id>,<verdict>]`,
-/// `["yog-control","floor",<conversation-id>,"raise"|"lower"]`) — the alignment
-/// monitor's own pattern, so answering needs no fourth durable artifact and I2
-/// holds at three. Written by the boundary's answer actions (bl-765d, bl-94b4);
-/// read by [`crate::control::judge`], which is the whole reason the grammar has
+/// `argv[0]` of a **capability** line (§8.6): a per-conversation floor raised
+/// or lowered. These rows are at once the audit and the memory the capability
+/// control folds on read
+/// (`["yog-control","floor",<conversation-id>,"raise"|"lower"]`) — the alignment
+/// monitor's own pattern, so a floor needs no fourth durable artifact and I2
+/// holds at three. Written by the boundary's floor action (bl-94b4); read by [`crate::control::judge`], which is the whole reason the grammar has
 /// one home rather than two.
 pub const YOG_CONTROL: &str = "yog-control";
 

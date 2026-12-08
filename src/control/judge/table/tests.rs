@@ -12,5 +12,6 @@ fn the_shipped_table_passes_everything_but_loss_and_credentials() {
     assert_eq!(Table::ruling(Effect::OpenWorld), Ruling::Pass);
     assert_eq!(Table::ruling(Effect::Destructive), Ruling::Refuse);
     assert_eq!(Table::ruling(Effect::Secret), Ruling::Refuse);
-    assert_eq!(Table::ruling(Effect::Opaque), Ruling::Hold);
+    // The class nobody could read used to park; with no park it passes.
+    assert_eq!(Table::ruling(Effect::Opaque), Ruling::Pass);
 }

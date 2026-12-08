@@ -48,15 +48,11 @@ fn receipt_fields_are_read_strictly() {
         &json!({ "ok": true, "kind": "prepared" }),
         "missing prepared",
     );
+    // bl-42c7: the `answered` kind is retired, so it reads as any unknown kind.
     refuses(
         &json!({ "ok": true, "kind": "answered", "tool_use": "t", "tool": "Bash",
-                 "verdict": "maybe", "scope": "call", "advanced": false }),
-        "unknown verdict \"maybe\"",
-    );
-    refuses(
-        &json!({ "ok": true, "kind": "answered", "tool_use": "t", "tool": "Bash",
-                 "verdict": "pass", "scope": "everywhere", "advanced": false }),
-        "unknown scope \"everywhere\"",
+                 "verdict": "pass", "scope": "call", "advanced": false }),
+        "answered",
     );
 }
 

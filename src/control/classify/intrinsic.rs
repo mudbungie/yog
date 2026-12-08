@@ -99,9 +99,8 @@ pub(super) fn row(
         // file the agent itself produced and touches nothing, so it is Read for
         // the reason `search_history` is. `Remember`'s note applies with more
         // force here: without a row it would fall to the routed lane and be
-        // held Opaque on every call — an operator answer demanded for the one
-        // way out of a cut the harness imposed, which would leave the marker
-        // pointing at a door the model cannot open.
+        // Opaque on every call — a floor would refuse the one way out of a
+        // cut the harness imposed.
         Known::ReadToolOutput => Classified::new(
             Effect::Read,
             "pages this agent's own captured tool output, which it reads and does not touch",
@@ -115,9 +114,9 @@ pub(super) fn row(
         // reach past the workspace, and it cannot advance the lineage its own
         // conversation runs on, which is the act litany now refuses under
         // `LITANY_TOOL_ID` (upstream bl-d273, yog bl-baed). Without a row here
-        // it would fall to the routed lane and be held Opaque on every call —
-        // an operator answer demanded for the door that exists so a model does
-        // not go looking for `litany config`.
+        // it would fall to the routed lane and be Opaque on every call, with
+        // no stated reach for the door that exists so a model does not go
+        // looking for `litany config`.
         Known::Remember => Classified::new(
             Effect::TargetWrite,
             "proposes one durable fact onto a staged branch the operator accepts or drops",

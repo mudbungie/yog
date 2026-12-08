@@ -51,6 +51,17 @@
 //! migration that produced the per-path record stamped every path of a shape
 //! at that shape's last move — the finer history is [`exact`]'s prose — and
 //! nothing mechanical reads a stamp below the floor.
+//!
+//! 19 → 20 (bl-42c7): **the first major taken under §3.2, and a removal.**
+//! The capability control has two verdicts and parks nothing, so the four
+//! `held` keys that described a parked call are gone: `reply/agent/held`,
+//! `reply/attention/rows/[]/held`, `reply/acknowledged/rows/[]/held` and
+//! `reply/follow/tools/[]/held`, each stamped at or below 19's floor on a
+//! reply still answered. The floor moves to 33, the edition the major was cut
+//! at. The window rule was waived for exactly those four paths by a dated
+//! owner's ruling (REMOTE §3.2, which also carries the migration note);
+//! `request/answer`, `reply/answered`, the two `held/scopes` keys and
+//! `reply/prices/released` are retirements at edition 33 and needed no major.
 
 //! **Edition 19 (bl-53d1, DESIGN §3.5, REMOTE §9.23) — the first post-floor
 //! addition, and the shape of every one after it.** `reply/steps` rows,
@@ -113,8 +124,9 @@ pub(crate) mod exact;
 ///
 /// **How it moves.** A lane that raises `PROTOCOL` leaves this alone unless
 /// the number it is raising FROM has shipped; then it raises this to that
-/// number in the same edit. `18 → 19` here is `PROTOCOL_PUBLISHED = 17`,
-/// because 18 never shipped as a server: v0.0.52 spoke 17.
+/// number in the same edit. `18 → 19` was `PROTOCOL_PUBLISHED = 17`,
+/// because 18 never shipped as a server: v0.0.52 spoke 17; `19 → 20`
+/// (bl-42c7) is `PROTOCOL_PUBLISHED = 19`, which shipped.
 ///
 /// **What it does not do.** It is not a compatibility window and the handshake
 /// never reads it: the wire is still fail-closed on `PROTOCOL` alone, with no
@@ -126,4 +138,4 @@ pub(crate) mod exact;
 /// which raises `PROTOCOL` after a release and forgets to raise this one is
 /// under-strict for one wave, and the pair is read together in one file so the
 /// forgetting is visible where the raise is made.
-pub const PROTOCOL_PUBLISHED: u32 = 17;
+pub const PROTOCOL_PUBLISHED: u32 = 19;

@@ -40,7 +40,7 @@ use std::path::PathBuf;
 
 mod ceiling;
 mod prices;
-pub use ceiling::{CEILING_HEAD, Ceiling};
+pub use ceiling::Ceiling;
 pub use prices::{ANY, MICRO_PER_CENT, MICRO_PER_USD, Price, PriceRow, Prices};
 pub(crate) use prices::{decimal, parse_usd, quoted};
 

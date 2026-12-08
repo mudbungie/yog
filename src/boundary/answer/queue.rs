@@ -55,20 +55,9 @@ pub struct QueueRow {
     pub age_secs: i64,
     /// Undelivered inbox deposits (§6 rule 5): the `mail` signal's own count.
     pub pending: usize,
-    /// The invocation parked at this conversation's capability boundary (§6
-    /// rule 6, §8.6), when one is: which `tool_use`, which tool, and the
-    /// control's sentence — the tool, an input summary, the computed effect
-    /// class and the evidence. `None` for every row nothing is holding.
-    ///
-    /// It rides the row rather than a query of its own because §6 already
-    /// *is* "what needs you", and a second list of parked drones would be a
-    /// second model of that — the thing this module exists to prevent. A
-    /// headless teleoperator therefore sees a park and answers it
-    /// (`/answer pass`) without learning a new read.
-    pub held: Option<crate::control::hold::Held>,
     /// **Why this conversation's latest model call failed**, in one clause
-    /// (bl-9b88) — `None` when it did not. It rides the row for `held`'s own
-    /// reason: §6 already *is* "what needs you", and the whole point of a
+    /// (bl-9b88) — `None` when it did not. It rides the row for the
+    /// reason that §6 already *is* "what needs you", and the whole point of a
     /// queue row is that it is answerable without a second read. A `refused`
     /// signal says the class and this says the sentence, so an operator sees
     /// *which* credential the world is waiting on rather than that some
@@ -78,7 +67,7 @@ pub struct QueueRow {
     /// bl-6f2f): when, and why in the raiser's own words. `None` for every row
     /// nobody flagged.
     ///
-    /// It rides the row for `held`'s reason exactly — a queue row exists to be
+    /// It rides the row for `failure`'s reason exactly — a queue row exists to be
     /// answerable without a second read, and a signal that says "look at this"
     /// and cannot say why is a signal the operator must go hunting through
     /// `/ops` to act on. That hunt was the whole defect: the row was written
@@ -149,7 +138,6 @@ fn row(snap: &Snapshot, ui: &UiState, key: &RosterKey, now_unix: i64) -> Option<
         preview: convs::preview_of(agent),
         age_secs: (now_unix - agent.last_action_unix).max(0),
         pending: agent.pending.len(),
-        held: agent.held.clone(),
         failure: agent.failure.as_deref().map(crate::git_tree::clause),
         flag: agent.flagged.clone(),
     })

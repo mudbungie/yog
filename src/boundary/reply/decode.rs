@@ -91,7 +91,6 @@ fn receipt(kind: &str, o: &Map<String, Value>) -> Option<Result<Reply, String>> 
         "deleted" => Ok(Reply::Deleted),
         "armed" => bool_of(o, "armed").map(|armed| Reply::Armed { armed }),
         "flagged" => Ok(Reply::Flagged),
-        "answered" => answered(o),
         "floored" => bool_of(o, "standing").map(|standing| Reply::Floored { standing }),
         "nudged" => Ok(Reply::Nudged),
         "acked" => Ok(Reply::Acked),
@@ -152,22 +151,6 @@ fn outcome(o: &Map<String, Value>) -> Result<Reply, String> {
         exit,
         stdout: str_of(o, "stdout")?,
         stderr: str_of(o, "stderr")?,
-    }))
-}
-
-fn answered(o: &Map<String, Value>) -> Result<Reply, String> {
-    let word = str_of(o, "verdict")?;
-    let said = str_of(o, "scope")?;
-    Ok(Reply::Answered(crate::boundary::control::Answered {
-        tool_use: str_of(o, "tool_use")?,
-        tool: str_of(o, "tool")?,
-        answer: crate::control::judge::Answer {
-            ruling: crate::control::judge::Ruling::of(&word)
-                .ok_or_else(|| format!("unknown verdict {word:?}"))?,
-            scope: crate::control::judge::Scope::of(&said)
-                .ok_or_else(|| format!("unknown scope {said:?}"))?,
-        },
-        advanced: bool_of(o, "advanced")?,
     }))
 }
 
