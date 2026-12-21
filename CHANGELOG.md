@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.115](https://github.com/mudbungie/yog/compare/v0.0.114...v0.0.115) - 2026-12-09
+
+### Changes
+
+- the lockfile moves past the day's advisories: serde,serde_core,serde_derive
+- No tool call parks for the operator: the hold verdict, the answer verb and the held row are deleted; a class the table does not pass is refused in band [bl-42c7]
+
 ## [0.0.114](https://github.com/mudbungie/yog/compare/v0.0.113...v0.0.114) - 2026-12-07
 
 ### Changes
