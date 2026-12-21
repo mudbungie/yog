@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.116](https://github.com/mudbungie/yog/compare/v0.0.115...v0.0.116) - 2026-12-21
+
+### Changes
+
+- The reconcile timers never fire on a box whose user logs in later than their boot delay [bl-b030]
+
 ## [0.0.115](https://github.com/mudbungie/yog/compare/v0.0.114...v0.0.115) - 2026-12-09
 
 ### Changes
