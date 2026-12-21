@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.117](https://github.com/mudbungie/yog/compare/v0.0.116...v0.0.117) - 2026-12-21
+
+### Changes
+
+- Provider, model, effort and priority are per workspace role on the wire: give one conversation its own binding [bl-2ee3]
+
 ## [0.0.116](https://github.com/mudbungie/yog/compare/v0.0.115...v0.0.116) - 2026-12-21
 
 ### Changes
