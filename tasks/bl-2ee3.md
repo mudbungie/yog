@@ -2,6 +2,7 @@
 title = "Provider, model, effort and priority are per workspace role on the wire: give one conversation its own binding"
 created = 1797907044
 updated = 1797907044
+claimant = "Unforeseen"
 root_commit = "4dca48efee9e480f122f613931435d280a6ddedf"
 +++
 Seat epic bl-bbfa (lernie's store) rules that provider, model, effort and the priority lane are a conversation's own, never the workspace's. Today the three writes (model, effort, priority) edit providers.yaml on the workspace's config lineage, which every conversation follows at its next step, so changing one chat's model changes every chat's.
