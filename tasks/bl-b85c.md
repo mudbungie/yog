@@ -1,7 +1,8 @@
 +++
 title = "The conversations reply says how many agents under a row are running now"
 created = 1797908741
-updated = 1797908741
+updated = 1797908742
+claimant = "Unforeseen"
 root_commit = "4dca48efee9e480f122f613931435d280a6ddedf"
 +++
 Seat epic bl-bbfa (lernie) moves a conversation's activity onto its row in the chat list, and asked for three per-conversation facts on reply/conversations.
