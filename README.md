@@ -709,7 +709,7 @@ What gets seated is two units, two scripts and one file (`scripts/deploy/`):
 | | |
 |---|---|
 | `yog.service` | `docker run` of the immutable tag, `--network host`, one state mount, `ExecStop=docker stop -t 30`, `Restart=always` — under the user manager, so the world stays the operator's |
-| `yog-reconcile.timer` | the retry cadence and the whole of it: every 15 min, 10 min after boot, randomized so a fleet does not ask in unison |
+| `yog-reconcile.timer` | the retry cadence and the whole of it: every 15 min, 10 min after the user manager starts, randomized so a fleet does not ask in unison |
 | `yog-reconcile.service` | one `oneshot` pass, left in `failed` when it refuses so an operator can see it |
 | `~/.local/bin/yog-reconcile` | `reconcile.sh`, beside the `verify.sh` it calls |
 | `~/.config/yog/deploy.env` | generated on the box: `YOG_IMAGE=<the tag>`, the git identity the container commits under, and `YOG_REFUSED` after a rollback |

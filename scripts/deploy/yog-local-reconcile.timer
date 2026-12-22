@@ -17,9 +17,16 @@ Description=hourly check for a new yog release
 Documentation=https://github.com/mudbungie/yog
 
 [Timer]
-# Not at boot exactly: the server should come up first, and a box that was off
+# Not at start exactly: the server should come up first, and a box that was off
 # overnight should not race its own network.
-OnBootSec=5min
+#
+# **Measured from the user manager's start, not the machine's boot** (bl-b030).
+# This is a user unit: on a desktop the manager starts at login, which can be
+# hours after boot. A boot-relative moment that has already passed never fires,
+# and `OnUnitActiveSec` counts from a run that has not happened — so the timer
+# sat elapsed with no next fire, and the box stayed a release behind until a
+# hand started the service.
+OnStartupSec=5min
 OnUnitActiveSec=1h
 # A missed window — the box was asleep, or logged out — runs ONCE on resume
 # rather than being skipped to the next hour. On a laptop that is most of them.

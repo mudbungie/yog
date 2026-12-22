@@ -10,9 +10,12 @@
 # read. A shorter cadence buys minutes of lag for a lot of reads; a longer one
 # makes "it deployed" a thing an operator waits an hour to see.
 #
-# `OnBootSec` is ten minutes rather than immediate: a box that just rebooted is
-# starting its server, its container daemon and whatever else, and the reconcile
-# pass has no deadline that competes with any of that.
+# `OnStartupSec` is ten minutes rather than immediate: a box that just rebooted
+# is starting its server, its container daemon and whatever else, and the
+# reconcile pass has no deadline that competes with any of that. It counts from
+# the user manager's start rather than the machine's boot (bl-b030): the two
+# coincide on a lingering host, and where they do not, a boot-relative moment
+# already past never fires at all.
 #
 # `RandomizedDelaySec` because a fleet seated from one checkout would otherwise
 # ask the registry the same question at the same second forever.
@@ -21,7 +24,7 @@ Description=yog server reconcile timer (unattended CD)
 Documentation=https://github.com/mudbungie/yog
 
 [Timer]
-OnBootSec=10min
+OnStartupSec=10min
 OnUnitActiveSec=15min
 RandomizedDelaySec=5min
 Unit=yog-reconcile.service
