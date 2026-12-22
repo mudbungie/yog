@@ -22,12 +22,12 @@ pub const STANDING: &[HelpRow] = &[
         verb: "arm",
         usage: "/arm <model>",
         summary: "watch this workspace's agents with a cheap model, and say when work drifts",
-        detail: "Arms the alignment monitor on the focused workspace, pinned to the model you \
+        detail: "Turns on the alignment monitor for the focused workspace, pinned to the model you \
                  name. From then on, whenever an agent commits, one small tool-less call reads \
                  its goal and the work since the last check and answers aligned, drifting or \
-                 diverged with one sentence — recorded on the ops trail, which is the only thing \
+                 diverged with one sentence — recorded in the command history, which is the only thing \
                  it does by default. The question it asks lives in an editable policy file, \
-                 seeded beside the settings the first time you arm. Costs money per check; \
+                 seeded beside the settings the first time you turn it on. Costs money per check; \
                  `/disarm` ends it.",
         surface: Surface::Control,
     },
@@ -36,15 +36,16 @@ pub const STANDING: &[HelpRow] = &[
         usage: "/disarm",
         summary: "stop watching this workspace",
         detail: "Removes the focused workspace's monitor setting. No further checks are made and \
-                 nothing further is charged; every verdict already recorded stays on the trail.",
+                 nothing further is charged; every verdict already recorded stays in the command \
+                 history.",
         surface: Surface::Control,
     },
     HelpRow {
         verb: "flag",
         usage: "/flag <why…>",
         summary: "raise an attention item on the selected conversation, with a reason",
-        detail: "Records that this conversation wants a human look, and why, as its own row on \
-                 the ops trail. It changes nothing else — it does not stop, message or touch the \
+        detail: "Records that this conversation wants a human look, and why, as its own row in \
+                 the command history. It changes nothing else — it does not stop, message or touch the \
                  conversation. It is also the one verb an alignment responder is granted by \
                  default, so that signalling out is a call with a shape rather than a sentence \
                  someone has to read.",
@@ -54,11 +55,11 @@ pub const STANDING: &[HelpRow] = &[
         verb: "fleet",
         usage: "/fleet <cap>",
         summary: "run the focused project's ready balls here, up to this many at once",
-        detail: "Arms the loop on the focused workspace: from then on, whenever it holds fewer \
+        detail: "Starts a loop on the focused workspace: from then on, whenever it holds fewer \
                  than <cap> balls of the focused project, it claims the top ready one and starts \
-                 a drone on it — the same start a ▶ Start click makes, through the same spend \
-                 ceiling. It renders as facts on the board (how full, how often it looks, when \
-                 it last acted) and every spawn and reap is a row on the trail. It never stops \
+                 an agent on it — the same start a ▶ Start click makes, through the same spend \
+                 ceiling. It shows as facts beside the balls (how full, how often it looks, when \
+                 it last acted) and every start and release is a row in the command history. It never stops \
                  anything that is running. Add a `lease_min` to its entry with `/config cadence` and it \
                  will also release a claim whose conversations have gone quiet for that long, \
                  recording the comparison that decided it. `/disband` ends it.",
@@ -67,11 +68,11 @@ pub const STANDING: &[HelpRow] = &[
     HelpRow {
         verb: "disband",
         usage: "/disband",
-        summary: "stop running a fleet in this workspace",
-        detail: "Removes the focused workspace's fleet setting. Nothing further is claimed, \
+        summary: "stop starting agents on ready balls in this workspace",
+        detail: "Removes the focused workspace's setting for that loop. Nothing further is claimed, \
                  started or released; everything already running is untouched and keeps its \
-                 ball. Its own verb rather than a cap of zero, which is an armed loop that \
-                 spawns nothing and still reaps.",
+                 ball. Its own verb rather than a cap of zero, which is a loop still running that \
+                 starts nothing and still releases quiet claims.",
         surface: Surface::Control,
     },
     HelpRow {
@@ -102,7 +103,7 @@ pub const STANDING: &[HelpRow] = &[
         detail: "Each agent tracks on a balls branch of its own, in a task space of its own — \
                  so two agents' task churn never collides. With a branch name, points the \
                  focused workspace's space at that branch; `balls/tasks` is the project's \
-                 shared board, which is the branch an agent is pointed at when it is raised to \
+                 shared task branch, which is the branch an agent is pointed at when it is raised to \
                  work an existing project. Subagents inherit the space they were dispatched \
                  from, so a descent works one set of tasks. The answer is the branch re-read \
                  afterwards, beside the space it is a branch of, never an echo of what was \
@@ -159,14 +160,14 @@ pub const STANDING: &[HelpRow] = &[
         verb: "login",
         usage: "/login <provider> [<pasted code>]",
         summary: "sign this workspace in to a provider row, on the box that holds it",
-        detail: "Starts `bz --login` for one provider row **inside the focused workspace's own                  settings**, on the server — so the credential lands where that workspace's                  agents will read it, whichever box you are sitting at. It answers the moment                  the run starts rather than when it finishes: a browser sign-in is minutes of                  your attention and nothing else may wait on it, so what comes back is the                  run's standing, and `/login-tail <provider>` is how you watch the rest.                  Firing it again on a row already signing in cancels that run and starts a                  fresh one — the restart is the cancel, so there is no second verb. yog never                  reads or writes a credential; it carries the flow's lines and nothing else.                  A row that cannot be signed in shows the reason where the verb would be, in                  the provider list. When the run stops with a URL to open instead of finishing — a row with no device code — sign in at that URL in any browser, on any device, and hand what you copied back as `/login <provider> <pasted code>`: it is checked on the box that holds the credential, and only the newest URL can be finished.",
+        detail: "Starts `bz --login` for one provider row **inside the focused workspace's own                  settings**, on the server — so the credential lands where that workspace's                  agents will read it, whichever box you are sitting at. It answers the moment                  the run starts rather than when it finishes: a browser sign-in is minutes of                  your attention and nothing else may wait on it, so what comes back is where                  the run stands, and `/login-tail <provider>` is how you watch the rest.                  Firing it again on a row already signing in cancels that run and starts a                  fresh one — the restart is the cancel, so there is no second verb. yog never                  reads or writes a credential; it carries the flow's lines and nothing else.                  A row that cannot be signed in shows the reason where the verb would be, in                  the provider list. When the run stops with a URL to open instead of finishing — a row with no device code — sign in at that URL in any browser, on any device, and hand what you copied back as `/login <provider> <pasted code>`: it is checked on the box that holds the credential, and only the newest URL can be finished.",
         surface: Surface::Control,
     },
     HelpRow {
         verb: "ack",
         usage: "/ack",
-        summary: "acknowledge every alarm on the ops trail",
-        detail: "Appends the acknowledgement line every failure-derived alarm reads past, so a \
+        summary: "acknowledge every failure in the command history",
+        detail: "Appends the acknowledgement line every failure warning reads past, so a \
                  failure you have understood and chosen to leave alone stops bannering. A new \
                  failure lands after the watermark and banners again.",
         surface: Surface::Control,
@@ -214,9 +215,9 @@ pub const STANDING: &[HelpRow] = &[
     HelpRow {
         verb: "clear-trail",
         usage: "/clear-trail",
-        summary: "truncate the ops trail; the clear is the new trail's first row",
-        detail: "Starts a fresh `ops.jsonl`. The clear itself is logged as the new trail's first \
-                 row, so the trail never lies about having been cut.",
+        summary: "empty the command history; the clear is the new history's first row",
+        detail: "Starts a fresh `ops.jsonl`. The clear itself is logged as the new history's first \
+                 row, so the history never lies about having been cut.",
         surface: Surface::Control,
     },
 ];

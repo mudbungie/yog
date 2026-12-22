@@ -124,8 +124,8 @@ fn probe(program: &Path) -> Result<(), String> {
 /// line — policy is config, so removing it removes no code).
 fn refusal(workspace: &Path, why: &str) -> String {
     format!(
-        "{}: its capability policy declares `confinement: required`, and {why} — no drone is \
-         fired. Remove the line from {} on config/default to fire without one.",
+        "{}: its capability policy declares `confinement: required`, and {why} — no agent is \
+         started. Remove the line from {} on config/default to start one unconfined.",
         workspace.display(),
         super::policy::CAPABILITY_YAML,
     )

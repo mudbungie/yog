@@ -82,14 +82,14 @@ impl Facts {
     pub fn label(&self) -> String {
         let last = match self.since_act {
             None => "nothing yet".to_owned(),
-            Some(secs) => format!("last {} ago", secs_label(secs)),
+            Some(secs) => format!("last acted {} ago", secs_label(secs)),
         };
         let lease = match self.lease {
             None => "no lease".to_owned(),
             Some(lease) => format!("lease {}", period_label(lease)),
         };
         format!(
-            "{}/{} drones · tick {} · {last} · {lease}",
+            "{}/{} agents · checks every {} · {last} · {lease}",
             self.count,
             self.cap,
             period_label(self.tick),

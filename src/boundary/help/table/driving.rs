@@ -34,7 +34,7 @@ pub const DRIVING: &[HelpRow] = &[
                  there is no separate resume — so this leaves it running on your new text. Work \
                  already committed is kept, and a tool call cut off mid-flight is reported to the \
                  model in band as having produced no result. With nothing running it is simply a \
-                 send. Two lines on the trail, one for each half, because the stop can be \
+                 send. Two lines in the command history, one for each half, because the stop can be \
                  declined while the text still lands. The text is the whole tail, verbatim; no \
                  flag is read out of it, `children` included — use `/stop children` for a \
                  subtree. Takes the workspace and the agent from the seat; refuses when nothing \

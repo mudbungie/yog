@@ -118,8 +118,10 @@ const FOREIGN: &[&str] = &[
     // §9.29 joins them (bl-2ee3): one conversation's own model binding —
     // cited "REMOTE §9.29" from DESIGN §9.4 and §8.2's verb table, and from the
     // modules that spell the two ops and the field.
+    // §9.30 joins them (bl-53a8): text for people says the plain thing —
+    // cited "REMOTE §9.30" from the help table's own guard test.
     "9.7", "9.8", "9.9", "9.11", "9.14", "9.15", "9.19", "9.20", "9.21", "9.22", "9.23", "9.24",
-    "9.25", "9.27", "9.28", "9.29",
+    "9.25", "9.27", "9.28", "9.29", "9.30",
     // REMOTE.md's §14 family — §14.1 (the attention lane, bl-09aa) — cited
     // prefixed ("REMOTE §14.1") like every other foreign key. DESIGN §14 is
     // "Rejections" and has no subsections at all, which the sibling test keeps

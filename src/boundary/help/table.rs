@@ -66,7 +66,7 @@ pub const ACTIONS: &[HelpRow] = &[
         detail: "Creates a ball in the seat's project (`bl create`) and prints nothing but its \
                  id in the reply. The title is the words before any flag; `--body` carries the \
                  rest of the description. Both are whitespace-normalized — a line is a line. \
-                 The four scheduling facts the board orders on ride here too: `--priority` (a \
+                 The four scheduling facts the ball list orders on ride here too: `--priority` (a \
                  number, higher first), `--tag` (repeatable), `--parent` and `--needs` (a \
                  blocker `ID[:OP]`, `OP` defaulting to claim). A subtask is `--parent E` plus \
                  `/update E --needs <new>:close`; balls judges them and its refusal rides back.",
@@ -218,7 +218,7 @@ pub const ACTIONS: &[HelpRow] = &[
     HelpRow {
         verb: "delete-workspace",
         usage: "/delete-workspace <typed name>",
-        summary: "unmake the focused workspace; the typed name is the arming",
+        summary: "unmake the focused workspace; typing its name is the confirmation",
         detail: "Unmakes the focused workspace and releases the balls it held. Fail-closed at \
                  fire time wherever it is asked: refused unless the workspace is yog's own, \
                  nothing in it is live, and the name you type matches it exactly.",
@@ -227,10 +227,10 @@ pub const ACTIONS: &[HelpRow] = &[
     HelpRow {
         verb: "delete-agent",
         usage: "/delete-agent [typed name]",
-        summary: "delete the selected conversation; the typed name arms taking its children too",
+        summary: "delete the selected conversation; typing its name takes its children too",
         detail: "Removes the selected conversation and everything litany holds for it — its ref, \
                  worktree, steps and inbox. Refused while it is live. A bare line deletes the one \
-                 conversation; typing its name is what arms taking its descendants with it, and \
+                 conversation; typing its name is what confirms taking its descendants with it, and \
                  without that litany declines a subtree nobody confirmed.",
         surface: Surface::Control,
     },

@@ -13,7 +13,7 @@
           "verb": "message"
         },
         {
-          "detail": "Stops whatever is running the selected conversation and then deposits the text (`litany stop`, then `litany message`), so the model reads it now instead of at the end of what it is doing. The deposit is what restarts the conversation — there is no separate resume — so this leaves it running on your new text. Work already committed is kept, and a tool call cut off mid-flight is reported to the model in band as having produced no result. With nothing running it is simply a send. Two lines on the trail, one for each half, because the stop can be declined while the text still lands. The text is the whole tail, verbatim; no flag is read out of it, `children` included — use `/stop children` for a subtree. Takes the workspace and the agent from the seat; refuses when nothing is selected. Ctrl+Enter in the composer is this gesture.",
+          "detail": "Stops whatever is running the selected conversation and then deposits the text (`litany stop`, then `litany message`), so the model reads it now instead of at the end of what it is doing. The deposit is what restarts the conversation — there is no separate resume — so this leaves it running on your new text. Work already committed is kept, and a tool call cut off mid-flight is reported to the model in band as having produced no result. With nothing running it is simply a send. Two lines in the command history, one for each half, because the stop can be declined while the text still lands. The text is the whole tail, verbatim; no flag is read out of it, `children` included — use `/stop children` for a subtree. Takes the workspace and the agent from the seat; refuses when nothing is selected. Ctrl+Enter in the composer is this gesture.",
           "summary": "cut the selected conversation off mid-work and send it this text",
           "surface": "control",
           "usage": "/interrupt <text…>",
@@ -97,7 +97,7 @@
           "verb": "release"
         },
         {
-          "detail": "Creates a ball in the seat's project (`bl create`) and prints nothing but its id in the reply. The title is the words before any flag; `--body` carries the rest of the description. Both are whitespace-normalized — a line is a line. The four scheduling facts the board orders on ride here too: `--priority` (a number, higher first), `--tag` (repeatable), `--parent` and `--needs` (a blocker `ID[:OP]`, `OP` defaulting to claim). A subtask is `--parent E` plus `/update E --needs <new>:close`; balls judges them and its refusal rides back.",
+          "detail": "Creates a ball in the seat's project (`bl create`) and prints nothing but its id in the reply. The title is the words before any flag; `--body` carries the rest of the description. Both are whitespace-normalized — a line is a line. The four scheduling facts the ball list orders on ride here too: `--priority` (a number, higher first), `--tag` (repeatable), `--parent` and `--needs` (a blocker `ID[:OP]`, `OP` defaulting to claim). A subtask is `--parent E` plus `/update E --needs <new>:close`; balls judges them and its refusal rides back.",
           "summary": "create a ball in the focused project",
           "surface": "control",
           "usage": "/create <title…> [--body <text…>] [--priority N] [--tag T] [--parent ID] [--needs ID[:OP]]",
@@ -175,49 +175,49 @@
         },
         {
           "detail": "Unmakes the focused workspace and releases the balls it held. Fail-closed at fire time wherever it is asked: refused unless the workspace is yog's own, nothing in it is live, and the name you type matches it exactly.",
-          "summary": "unmake the focused workspace; the typed name is the arming",
+          "summary": "unmake the focused workspace; typing its name is the confirmation",
           "surface": "control",
           "usage": "/delete-workspace <typed name>",
           "verb": "delete-workspace"
         },
         {
-          "detail": "Removes the selected conversation and everything litany holds for it — its ref, worktree, steps and inbox. Refused while it is live. A bare line deletes the one conversation; typing its name is what arms taking its descendants with it, and without that litany declines a subtree nobody confirmed.",
-          "summary": "delete the selected conversation; the typed name arms taking its children too",
+          "detail": "Removes the selected conversation and everything litany holds for it — its ref, worktree, steps and inbox. Refused while it is live. A bare line deletes the one conversation; typing its name is what confirms taking its descendants with it, and without that litany declines a subtree nobody confirmed.",
+          "summary": "delete the selected conversation; typing its name takes its children too",
           "surface": "control",
           "usage": "/delete-agent [typed name]",
           "verb": "delete-agent"
         },
         {
-          "detail": "Arms the alignment monitor on the focused workspace, pinned to the model you name. From then on, whenever an agent commits, one small tool-less call reads its goal and the work since the last check and answers aligned, drifting or diverged with one sentence — recorded on the ops trail, which is the only thing it does by default. The question it asks lives in an editable policy file, seeded beside the settings the first time you arm. Costs money per check; `/disarm` ends it.",
+          "detail": "Turns on the alignment monitor for the focused workspace, pinned to the model you name. From then on, whenever an agent commits, one small tool-less call reads its goal and the work since the last check and answers aligned, drifting or diverged with one sentence — recorded in the command history, which is the only thing it does by default. The question it asks lives in an editable policy file, seeded beside the settings the first time you turn it on. Costs money per check; `/disarm` ends it.",
           "summary": "watch this workspace's agents with a cheap model, and say when work drifts",
           "surface": "control",
           "usage": "/arm <model>",
           "verb": "arm"
         },
         {
-          "detail": "Removes the focused workspace's monitor setting. No further checks are made and nothing further is charged; every verdict already recorded stays on the trail.",
+          "detail": "Removes the focused workspace's monitor setting. No further checks are made and nothing further is charged; every verdict already recorded stays in the command history.",
           "summary": "stop watching this workspace",
           "surface": "control",
           "usage": "/disarm",
           "verb": "disarm"
         },
         {
-          "detail": "Records that this conversation wants a human look, and why, as its own row on the ops trail. It changes nothing else — it does not stop, message or touch the conversation. It is also the one verb an alignment responder is granted by default, so that signalling out is a call with a shape rather than a sentence someone has to read.",
+          "detail": "Records that this conversation wants a human look, and why, as its own row in the command history. It changes nothing else — it does not stop, message or touch the conversation. It is also the one verb an alignment responder is granted by default, so that signalling out is a call with a shape rather than a sentence someone has to read.",
           "summary": "raise an attention item on the selected conversation, with a reason",
           "surface": "control",
           "usage": "/flag <why…>",
           "verb": "flag"
         },
         {
-          "detail": "Arms the loop on the focused workspace: from then on, whenever it holds fewer than <cap> balls of the focused project, it claims the top ready one and starts a drone on it — the same start a ▶ Start click makes, through the same spend ceiling. It renders as facts on the board (how full, how often it looks, when it last acted) and every spawn and reap is a row on the trail. It never stops anything that is running. Add a `lease_min` to its entry with `/config cadence` and it will also release a claim whose conversations have gone quiet for that long, recording the comparison that decided it. `/disband` ends it.",
+          "detail": "Starts a loop on the focused workspace: from then on, whenever it holds fewer than <cap> balls of the focused project, it claims the top ready one and starts an agent on it — the same start a ▶ Start click makes, through the same spend ceiling. It shows as facts beside the balls (how full, how often it looks, when it last acted) and every start and release is a row in the command history. It never stops anything that is running. Add a `lease_min` to its entry with `/config cadence` and it will also release a claim whose conversations have gone quiet for that long, recording the comparison that decided it. `/disband` ends it.",
           "summary": "run the focused project's ready balls here, up to this many at once",
           "surface": "control",
           "usage": "/fleet <cap>",
           "verb": "fleet"
         },
         {
-          "detail": "Removes the focused workspace's fleet setting. Nothing further is claimed, started or released; everything already running is untouched and keeps its ball. Its own verb rather than a cap of zero, which is an armed loop that spawns nothing and still reaps.",
-          "summary": "stop running a fleet in this workspace",
+          "detail": "Removes the focused workspace's setting for that loop. Nothing further is claimed, started or released; everything already running is untouched and keeps its ball. Its own verb rather than a cap of zero, which is a loop still running that starts nothing and still releases quiet claims.",
+          "summary": "stop starting agents on ready balls in this workspace",
           "surface": "control",
           "usage": "/disband",
           "verb": "disband"
@@ -230,7 +230,7 @@
           "verb": "config"
         },
         {
-          "detail": "Each agent tracks on a balls branch of its own, in a task space of its own — so two agents' task churn never collides. With a branch name, points the focused workspace's space at that branch; `balls/tasks` is the project's shared board, which is the branch an agent is pointed at when it is raised to work an existing project. Subagents inherit the space they were dispatched from, so a descent works one set of tasks. The answer is the branch re-read afterwards, beside the space it is a branch of, never an echo of what was asked. With no branch, reads the current one instead of changing it.",
+          "detail": "Each agent tracks on a balls branch of its own, in a task space of its own — so two agents' task churn never collides. With a branch name, points the focused workspace's space at that branch; `balls/tasks` is the project's shared task branch, which is the branch an agent is pointed at when it is raised to work an existing project. Subagents inherit the space they were dispatched from, so a descent works one set of tasks. The answer is the branch re-read afterwards, beside the space it is a branch of, never an echo of what was asked. With no branch, reads the current one instead of changing it.",
           "summary": "read, or amend, the branch this agent tracks its tasks on",
           "surface": "control",
           "usage": "/marks | /marks <branch>",
@@ -258,15 +258,15 @@
           "verb": "priority"
         },
         {
-          "detail": "Starts `bz --login` for one provider row **inside the focused workspace's own                  settings**, on the server — so the credential lands where that workspace's                  agents will read it, whichever box you are sitting at. It answers the moment                  the run starts rather than when it finishes: a browser sign-in is minutes of                  your attention and nothing else may wait on it, so what comes back is the                  run's standing, and `/login-tail <provider>` is how you watch the rest.                  Firing it again on a row already signing in cancels that run and starts a                  fresh one — the restart is the cancel, so there is no second verb. yog never                  reads or writes a credential; it carries the flow's lines and nothing else.                  A row that cannot be signed in shows the reason where the verb would be, in                  the provider list. When the run stops with a URL to open instead of finishing — a row with no device code — sign in at that URL in any browser, on any device, and hand what you copied back as `/login <provider> <pasted code>`: it is checked on the box that holds the credential, and only the newest URL can be finished.",
+          "detail": "Starts `bz --login` for one provider row **inside the focused workspace's own                  settings**, on the server — so the credential lands where that workspace's                  agents will read it, whichever box you are sitting at. It answers the moment                  the run starts rather than when it finishes: a browser sign-in is minutes of                  your attention and nothing else may wait on it, so what comes back is where                  the run stands, and `/login-tail <provider>` is how you watch the rest.                  Firing it again on a row already signing in cancels that run and starts a                  fresh one — the restart is the cancel, so there is no second verb. yog never                  reads or writes a credential; it carries the flow's lines and nothing else.                  A row that cannot be signed in shows the reason where the verb would be, in                  the provider list. When the run stops with a URL to open instead of finishing — a row with no device code — sign in at that URL in any browser, on any device, and hand what you copied back as `/login <provider> <pasted code>`: it is checked on the box that holds the credential, and only the newest URL can be finished.",
           "summary": "sign this workspace in to a provider row, on the box that holds it",
           "surface": "control",
           "usage": "/login <provider> [<pasted code>]",
           "verb": "login"
         },
         {
-          "detail": "Appends the acknowledgement line every failure-derived alarm reads past, so a failure you have understood and chosen to leave alone stops bannering. A new failure lands after the watermark and banners again.",
-          "summary": "acknowledge every alarm on the ops trail",
+          "detail": "Appends the acknowledgement line every failure warning reads past, so a failure you have understood and chosen to leave alone stops bannering. A new failure lands after the watermark and banners again.",
+          "summary": "acknowledge every failure in the command history",
           "surface": "control",
           "usage": "/ack",
           "verb": "ack"
@@ -293,8 +293,8 @@
           "verb": "unpin"
         },
         {
-          "detail": "Starts a fresh `ops.jsonl`. The clear itself is logged as the new trail's first row, so the trail never lies about having been cut.",
-          "summary": "truncate the ops trail; the clear is the new trail's first row",
+          "detail": "Starts a fresh `ops.jsonl`. The clear itself is logged as the new history's first row, so the history never lies about having been cut.",
+          "summary": "empty the command history; the clear is the new history's first row",
           "surface": "control",
           "usage": "/clear-trail",
           "verb": "clear-trail"
@@ -406,7 +406,7 @@
         },
         {
           "detail": "The balls section as columns: ready, gated, claimed, blocked. The three familiar rungs are derived exactly as `bl list` derives them; gated is the fourth, and it is balls' own close-blocker rule — a ball you could claim but could not deliver, shown with the ball whose close mints its gate. Each claimed row names the conversations working it, and carries its spend plus, for an epic, the rollup over its live subtree across every workspace.",
-          "summary": "the fleet board — every live ball in its column",
+          "summary": "every live ball in its column, with the agents working on it",
           "surface": "control",
           "usage": "/board",
           "verb": "board"

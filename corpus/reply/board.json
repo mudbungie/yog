@@ -7,7 +7,7 @@
           "cap": 4,
           "ceiling": "over budget",
           "count": 1,
-          "label": "1/4 drones · tick 1m · last 30s ago · lease 10m",
+          "label": "1/4 agents · checks every 1m · last acted 30s ago · lease 10m",
           "last_act_secs_ago": 30,
           "lease_secs": 600,
           "project": "p",

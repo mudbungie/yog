@@ -7160,6 +7160,28 @@ receipt names it — before its first step if it is quick, and the role's
 entry governs that step if it is not. And the mark does not reach a
 conversation's children.
 
+### 9.30 Text for people says the plain thing (bl-53a8)
+
+**No shape moved, no edition, and `PROTOCOL` does not move.** A seat repaints
+some of what the server writes verbatim — the help roster's `summary` and
+`detail`, the `label` on a `reply/board` loop, a refusal's sentence — so the
+words in those strings are words on the glass.
+
+**The ruling** (operator, 2026-12-21): the code's metaphors do not reach a
+reader. Prose says **agents**, **balls** and the **command history**; it does
+not say fleet, board, trail, drone, watcher, alarm, disband or arm.
+
+**What stays.** Every spelling the wire reads: op and verb tokens (`fleet`,
+`disband`, `board`, `arm`, `clear-trail`), field names (`drones`, `fleet`,
+`standing`), step tokens on an ops row, a config file's own keys. A usage
+line and a backticked verb in a `detail` name an op and keep its spelling.
+These strings are displayed and never parsed, by this server or by any seat,
+so re-wording one is not a wire change.
+
+**What holds it.** `boundary::help::tests` reads every roster row's prose
+outside backticks and refuses those words; the loop label is pinned by
+`fleet::facts::tests`.
+
 ## 10. Open questions (living)
 
 - ~~The follow/streaming frame shape~~ — settled by bl-b6fa (§3): every answer

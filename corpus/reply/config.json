@@ -80,7 +80,7 @@
           "value": "15000"
         }
       ],
-      "text": "# yog's clock: watcher-cycle periods, in milliseconds.\n# Delete this file to restore the defaults below.\ncadence:\n  watcher:\n    debounce_ms: 100\n    cheap_sweep_ms: 2000\n    full_sweep_ms: 15000\n"
+      "text": "# yog's clock: how often it re-reads the world, in milliseconds.\n# Delete this file to restore the defaults below.\ncadence:\n  watcher:\n    debounce_ms: 100\n    cheap_sweep_ms: 2000\n    full_sweep_ms: 15000\n"
     }
   ],
   "protocol": 20,

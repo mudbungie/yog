@@ -83,8 +83,8 @@ pub fn sweep(state_root: &Path, ts: &str) -> usize {
         }
         let refusal = reply::refusal(&format!(
             "gesture {id:?} was claimed and its server died before replying; \
-             the effect is in doubt — read the world (the ops trail, the \
-             transcript, the roster) before acting again: a re-send is a \
+             the effect is in doubt — read the world (the command history, the \
+             transcript, the conversation list) before acting again: a re-send is a \
              second act, not a retry"
         ));
         if deposit::write_reply(state_root, &id, &refusal).is_err() {

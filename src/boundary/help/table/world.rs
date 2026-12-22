@@ -84,7 +84,7 @@ pub const WORLD: &[HelpRow] = &[
     HelpRow {
         verb: "board",
         usage: "/board",
-        summary: "the fleet board — every live ball in its column",
+        summary: "every live ball in its column, with the agents working on it",
         detail: "The balls section as columns: ready, gated, claimed, blocked. The three \
                  familiar rungs are derived exactly as `bl list` derives them; gated is the \
                  fourth, and it is balls' own close-blocker rule — a ball you could claim but \

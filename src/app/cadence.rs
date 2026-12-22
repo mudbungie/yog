@@ -48,7 +48,7 @@ pub const FULL_SWEEP_BOUNDS: (u64, u64) = (1_000, 3_600_000);
 /// The default file body — what the config pane seeds an absent file's draft
 /// from, and (by the parse-fallback contract) exactly [`Cadence::default`].
 pub const TEMPLATE: &str = "\
-# yog's clock: watcher-cycle periods, in milliseconds.
+# yog's clock: how often it re-reads the world, in milliseconds.
 # Delete this file to restore the defaults below.
 cadence:
   watcher:

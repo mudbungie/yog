@@ -162,7 +162,7 @@ fn unbounded() -> String {
          whole-tree token/wall/depth ceiling ends a conversation that is still \
          working, and the ceiling yog offers instead is `ceiling` in ui.json — \
          dollars, absent by default, and it refuses a birth rather than killing \
-         a drone.\n"
+         an agent.\n"
     )
 }
 

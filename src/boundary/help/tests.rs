@@ -113,3 +113,26 @@ fn help_about_nothing_is_refused_at_the_edge() {
     let read = codec::decode(&json!({ "op": "help", "verb": "close" }));
     assert!(matches!(read, Ok(Gesture::Ask(_))));
 }
+
+/// **What a person reads says the plain thing** (REMOTE §9.30, bl-53a8). A
+/// seat repaints `summary` and `detail` verbatim, so the code's own
+/// metaphors reaching them is the code's vocabulary reaching the glass. The
+/// wire's spellings stay — a usage line and a backticked `/disband` name an
+/// op — so the fold reads the prose outside backticks and nothing else.
+#[test]
+fn the_prose_names_agents_balls_and_the_command_history_not_the_codes_metaphors() {
+    const METAPHORS: &[&str] = &[
+        "fleet", "fleets", "board", "boards", "trail", "trails", "drone", "drones", "watcher",
+        "watchers", "alarm", "alarms", "disband", "arm", "arms", "armed", "arming", "disarm",
+    ];
+    for row in table() {
+        for text in [row.summary, row.detail] {
+            let prose: String = text.split('`').step_by(2).collect::<Vec<_>>().join(" ");
+            let found: Vec<&str> = prose
+                .split(|c: char| !c.is_alphabetic())
+                .filter(|word| METAPHORS.contains(&word.to_lowercase().as_str()))
+                .collect();
+            assert!(found.is_empty(), "/{}: {found:?} in {text:?}", row.verb);
+        }
+    }
+}

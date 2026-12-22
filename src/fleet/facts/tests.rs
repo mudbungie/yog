@@ -90,7 +90,7 @@ fn a_full_workspace_has_no_room_and_says_so_in_one_line() {
     let one = facts.first().expect("armed");
     assert!(!one.has_room());
     let label = one.label();
-    assert!(label.contains("1/1 drones"), "{label}");
+    assert!(label.contains("1/1 agents"), "{label}");
     assert!(label.contains("lease 30m"), "{label}");
     assert!(label.contains("nothing yet"), "{label}");
 }
@@ -104,7 +104,7 @@ fn the_last_tick_is_the_newest_row_the_loop_left() {
     let facts = of(&snap, &Prices::default(), Ceiling::default(), &[], NOW);
     let one = facts.first().expect("armed");
     assert_eq!(one.since_act, Some(240));
-    assert!(one.label().contains("last 4m ago"), "{}", one.label());
+    assert!(one.label().contains("last acted 4m ago"), "{}", one.label());
 }
 
 /// One priced step's bill: `input` tokens of `opus`, which the table below
