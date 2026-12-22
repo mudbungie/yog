@@ -85,6 +85,7 @@ mod tests {
             members: 1,
             depth: 0,
             direct: 0,
+            running: 0,
             stoppable: false,
             stop_children: false,
             ball: ball.map(self::ball),

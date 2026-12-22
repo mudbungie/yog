@@ -138,6 +138,9 @@ pub(crate) fn conv_row(v: &Value) -> Result<ConvRow, String> {
         members: usize_of(o, "members")?,
         depth: usize_of(o, "depth")?,
         direct: usize_of(o, "direct")?,
+        // Stamped above the floor (edition 35), so absent reads as its
+        // default: a server that does not say it has counted nothing.
+        running: opt(o, "running", usize_of)?.unwrap_or(0),
         stoppable: bool_of(o, "stoppable")?,
         stop_children: bool_of(o, "stop_children")?,
         ball: opt_val(o, "ball", conv_ball)?,

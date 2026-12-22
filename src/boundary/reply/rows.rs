@@ -111,6 +111,11 @@ pub(super) fn conv_row(row: &ConvRow) -> Value {
     // re-derive the descent grammar. The *fold* state has no home here — the
     // answer stays root rows, and expansion is a viewport's (§13.1).
     map.insert("direct".to_owned(), json!(row.direct));
+    // How many agents under this one hold a driver now (REMOTE §9.31,
+    // bl-b85c). `state` is the subtree's badge and `stoppable` is this agent
+    // alone, so neither is the count; a seat with only the root rows painted
+    // would otherwise fold `stoppable` over rows it is not showing.
+    map.insert("running".to_owned(), json!(row.running));
     // The row's own §8.2 gates (REMOTE §9.4, bl-1eb0). Neither is derivable
     // from anything else here: `state` is the badge aggregated over the whole
     // subtree, so a quiet root with a working child reads Live and has no

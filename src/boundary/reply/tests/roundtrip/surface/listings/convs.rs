@@ -24,6 +24,7 @@ pub(super) fn conv_rows() -> Vec<ConvRow> {
         members: 3,
         depth: 2,
         direct: 2,
+        running: 1,
         stoppable: false,
         stop_children: false,
         ball: Some(ConvBall {
@@ -62,6 +63,7 @@ pub(super) fn conv_rows() -> Vec<ConvRow> {
         members: 1,
         depth: 0,
         direct: 0,
+        running: 0,
         stoppable: false,
         stop_children: false,
         ball: Some(ConvBall {

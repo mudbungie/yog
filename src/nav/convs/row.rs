@@ -108,6 +108,14 @@ pub(super) fn row(
         // against a roster the seat had to be holding.
         stoppable: crate::actions::stop_enabled(Some(&root_id), agents),
         stop_children: crate::actions::stop_children_offered(&root_id, agents),
+        // The agents under this one that hold a driver now (bl-b85c): the
+        // slice is pre-order with the row's own agent first, so the rest of
+        // it is exactly "under", and the predicate is `stoppable`'s own.
+        running: members
+            .iter()
+            .skip(1)
+            .filter(|a| super::running(a.state))
+            .count(),
         depth: subtree.first().map_or(0, |r| r.depth),
         root_id,
         state,

@@ -20,6 +20,9 @@ mod name;
 /// The §11 row projection's own tables, one budget below this one.
 mod rows;
 
+/// The row's `running` rollup (REMOTE §9.31), one budget below this one.
+mod running;
+
 /// The **selection's** fold out of the answered forest (REMOTE §9.7), one
 /// budget below this one.
 mod select;

@@ -321,6 +321,7 @@
         "/rows/[]/name:string": 3,
         "/rows/[]/preview:string": 3,
         "/rows/[]/root_id:string": 3,
+        "/rows/[]/running:number": 35,
         "/rows/[]/state:string": 3,
         "/rows/[]/stop_children:bool": 3,
         "/rows/[]/stoppable:bool": 3,

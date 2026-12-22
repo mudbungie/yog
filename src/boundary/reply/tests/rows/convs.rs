@@ -23,6 +23,7 @@ fn conversation_rows_encode_their_optional_facts_only_when_present() {
         members: 3,
         depth: 0,
         direct: 2,
+        running: 0,
         stoppable: false,
         stop_children: false,
         ball: Some(ConvBall {
@@ -59,6 +60,7 @@ fn conversation_rows_encode_their_optional_facts_only_when_present() {
         members: 1,
         depth: 0,
         direct: 0,
+        running: 0,
         stoppable: false,
         stop_children: false,
         ball: Some(ConvBall {
@@ -90,6 +92,9 @@ fn conversation_rows_encode_their_optional_facts_only_when_present() {
         "the strict child count rides the answer"
     );
     assert_eq!(rows[1]["direct"], 0);
+    // bl-b85c: the count of working agents under the row rides as a number,
+    // zero included — absent is a server that does not say it.
+    assert_eq!(rows[0]["running"], 0);
     // bl-b7d9: both time facts ride, and they say the same instant two ways —
     // the stamp is absolute, and `age_secs` is the distance from the server's
     // own clock, so a reader adding them recovers the `now` this was answered
@@ -128,6 +133,7 @@ fn a_display_only_name_is_withheld_from_the_boundary_as_a_message_target() {
         members: 1,
         depth: 0,
         direct: 0,
+        running: 0,
         stoppable: false,
         stop_children: false,
         ball: None,
@@ -154,6 +160,24 @@ fn a_display_only_name_is_withheld_from_the_boundary_as_a_message_target() {
         rows[1]["name"], "marbling-lake",
         "a stored fact is a target"
     );
+}
+
+/// REMOTE §9.31: `running` is stamped above the floor, so a row from a server
+/// that does not say it reads as zero, and one that does reads back as said.
+#[test]
+fn running_reads_back_as_said_and_as_zero_from_a_server_that_does_not_say_it() {
+    use super::super::super::rows::decode::conv_row;
+    let mut row = serde_json::json!({
+        "age_secs": 0, "attention": 0, "depth": 0, "direct": 2, "display": "c-2",
+        "display_only": false, "last_active_unix": 1_700_000_042, "members": 3,
+        "preview": "", "root_id": "c-2", "running": 2, "state": "quiescent",
+        "stop_children": false, "stoppable": false, "tone": "plain", "uncertain": false,
+    });
+    let read = conv_row(&row).unwrap();
+    assert_eq!(read.running, 2);
+    assert_eq!(encode(&Reply::Conversations(vec![read]))["rows"][0], row);
+    row.as_object_mut().unwrap().remove("running");
+    assert_eq!(conv_row(&row).unwrap().running, 0);
 }
 
 #[test]

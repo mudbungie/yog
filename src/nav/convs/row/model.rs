@@ -66,6 +66,14 @@ pub struct ConvRow {
     /// subagent field's first number; the second is [`total`](Self::total),
     /// derived from `members` rather than stored beside it.
     pub direct: usize,
+    /// How many agents **below this one** hold a driver right now (REMOTE
+    /// §9.31, bl-b85c) — the row's own agent is not counted, because
+    /// [`stoppable`](ConvRow::stoppable) already says that one. A rollup over
+    /// the row's subtree by `stoppable`'s own predicate, so a seat painting
+    /// collapsed roots reads the count instead of folding the deeper rows;
+    /// [`state`](ConvRow::state) cannot be counted, being the badge
+    /// aggregated over the same subtree.
+    pub running: usize,
     /// The conversation's start-flow ball (§3.3), derived from the root's goal
     /// stamp and coloured by the §3.5 join. `None` for a bare/path conversation.
     pub ball: Option<ConvBall>,

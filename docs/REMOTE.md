@@ -7181,6 +7181,50 @@ so re-wording one is not a wire change.
 **What holds it.** `boundary::help::tests` reads every roster row's prose
 outside backticks and refuses those words; the loop label is pinned by
 `fleet::facts::tests`.
+### 9.31 A conversation row says how many agents under it are running (bl-b85c)
+
+**One field gained on a reply in use, edition 35, and `PROTOCOL` does not
+move** — §3.2 applied. A server stating an edition below 35 never writes the
+key, and a reader takes its absence as `0`.
+
+`reply/conversations` rows gain `running`, a number, always written:
+
+```json
+{"root_id":"c-1","depth":0,"members":4,"direct":2,"running":2,
+ "state":"live","stoppable":false,"stop_children":true}
+```
+
+- **What it counts.** The agents **below** this row's own agent, at any
+  depth, that hold a driver right now — `live` or `in-flight`, the predicate
+  `stoppable` reads (§3.1). The row's own agent is not counted: `stoppable`
+  is that one, so a seat wanting "working here, itself included" adds the
+  two. A procedure child (§9.28) is in no row and in no count, as it is in
+  neither `members` nor `direct`.
+- **Why it is a field.** The answer is the whole forest (§9.7), so the count
+  was already derivable — fold `stoppable` over the deeper rows beneath a
+  row. `state` cannot be folded, being the badge aggregated over that same
+  subtree. A seat painting collapsed roots would redo the fold per row over
+  rows it is not showing; `members` and `attention` are rollups for the same
+  reason.
+
+**Two facts asked for beside it, and not added** (lernie bl-bbfa asked for a
+chat list that says balls held and whether a conversation ever had
+sub-agents). Neither can be derived without inventing state:
+
+- **Balls held by a conversation's agent.** DESIGN §3.2: a claim is stamped
+  with the **workspace** name, by yog's start flow and by the world's `bl`
+  shim alike, so no fact anywhere records which conversation picked a ball
+  up. The one conversation-level ball is the start flow's goal stamp, which
+  the row already carries as `ball` — at most one, never a set. The balls a
+  workspace holds ride `reply/workspaces` and `reply/workspace-balls`. A
+  per-conversation count wants a pickup record litany or balls would have to
+  write; a yog-side registry is what §3.2 refused.
+- **Whether a conversation has ever had sub-agents.** A child is listed for
+  as long as its branch exists, at rest or not; it leaves only when it is
+  deleted, and then nothing records that it was there and nothing is left to
+  open. So "has sub-agents to unfold" is `direct > 0`, already on the row,
+  and it stays true after every child has finished. "Ever, deleted ones
+  included" has no home.
 
 ## 10. Open questions (living)
 
