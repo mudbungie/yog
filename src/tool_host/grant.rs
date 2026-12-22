@@ -82,7 +82,7 @@ pub fn of(workspace: &Path, agent: &str) -> Vec<String> {
 /// litany's own reader is `prompt::role::derive`, which is private to a crate
 /// that exposes only `cmd` — so the pattern crosses as text, exactly as the
 /// server-act names do.
-fn role(workspace: &Path, agent: &str, branch: &str) -> String {
+pub(crate) fn role(workspace: &Path, agent: &str, branch: &str) -> String {
     let repo = workspace.join(REPO_DIR);
     let pattern = format!("^dispatch: .+ \\[{agent}\\]$");
     crate::git_env::output(

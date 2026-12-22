@@ -249,3 +249,26 @@ fn a_role_on_a_row_brazen_lacks_is_marked_in_the_pick_gates_words() {
     assert_eq!(role_fault(&live, &alive), None);
     assert_eq!(role_fault(&[], &stranded), None);
 }
+
+/// bl-2ee3. A conversation's own binding spells litany's argv tail: the pair,
+/// then each knob only when it is set.
+#[test]
+fn a_binding_spells_the_pair_and_only_the_knobs_it_sets() {
+    use crate::model_pick::{Binding, Effort};
+    let bare = Binding {
+        provider: "codex".to_owned(),
+        model: "gpt-5.4".to_owned(),
+        effort: None,
+        priority: false,
+    };
+    assert_eq!(bare.argv(), ["codex", "gpt-5.4"]);
+    let tuned = Binding {
+        effort: Some(Effort::Low),
+        priority: true,
+        ..bare
+    };
+    assert_eq!(
+        tuned.argv(),
+        ["codex", "gpt-5.4", "--effort", "low", "--priority"]
+    );
+}

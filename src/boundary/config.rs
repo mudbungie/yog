@@ -45,6 +45,8 @@ mod file;
 pub use file::ConfigFile;
 pub use read::Read;
 
+/// The gate ahead of one conversation's own binding (bl-2ee3).
+pub(super) mod bind;
 /// A registered machine's brazen, asked by these reads (REMOTE §5.7).
 pub(crate) mod far;
 pub(crate) mod read;

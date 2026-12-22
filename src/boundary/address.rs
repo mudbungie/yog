@@ -83,6 +83,7 @@ impl Action {
             | Action::Nudge { .. }
             | Action::Retarget { .. }
             | Action::Workflow { .. }
+            | Action::Binding { .. }
             | Action::Prompt { .. }
             | Action::DeleteWorkspace { .. }
             | Action::DeleteAgent { .. }

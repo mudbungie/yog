@@ -63,6 +63,11 @@ fn every_conversation_bearing_action_answers_with_its_needle() {
             agent: NEEDLE.into(),
             config: None,
         },
+        Action::Binding {
+            workspace: WS.into(),
+            agent: NEEDLE.into(),
+            binding: None,
+        },
         Action::DeleteAgent {
             workspace: WS.into(),
             agent: NEEDLE.into(),

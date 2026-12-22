@@ -95,7 +95,7 @@ pub use probe::Probe;
 pub use probe_stack::ProbeStack;
 // The **project** repo's reads (§5.1 #32), consumed by [`crate::workdiff`] —
 // the same doorway discipline one repo over.
-pub(crate) use project::{file_patch, head_branch, log_marker, numstat, rev_parse};
+pub(crate) use project::{blob, file_patch, head_branch, log_marker, numstat, rev_parse};
 pub use state::AgentState;
 // The row's first clause of a failure sentence (bl-9b88) — the §11 list's own
 // bound on how much of `Agent::failure` a glance says — and the failure itself,

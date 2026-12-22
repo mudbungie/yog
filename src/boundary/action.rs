@@ -83,6 +83,16 @@ pub enum Action {
         agent: String,
         config: Option<String>,
     },
+    /// `litany model <ws> <agent> <provider> <model> … | --clear` — the §9.4
+    /// **model mark** set or cleared (REMOTE §9.29, bl-2ee3): `Some` is the
+    /// whole binding this one conversation's model calls run on from its next
+    /// step boundary, `None` hands it back to its role's entry on the config
+    /// it follows ([`conversation`]).
+    Binding {
+        workspace: String,
+        agent: String,
+        binding: Option<crate::model_pick::Binding>,
+    },
     /// **The `bl` family** (§8.2, bl-92d3) over
     /// [`verbs::Verb`](crate::actions::verbs::Verb) ([`folds`]).
     Ball(crate::actions::verbs::Verb),

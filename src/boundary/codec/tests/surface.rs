@@ -31,6 +31,7 @@ pub(crate) fn gestures() -> Vec<Gesture> {
         super::fleet::surface(),
         super::retarget::surface(),
         super::workflow::surface(),
+        super::binding::surface(),
         super::query::surface(),
         login(),
         pins(),

@@ -56,6 +56,7 @@ impl Action {
             | Action::Nudge { agent, .. }
             | Action::Retarget { agent, .. }
             | Action::Workflow { agent, .. }
+            | Action::Binding { agent, .. }
             | Action::DeleteAgent { agent, .. }
             | Action::MarkSeen { agent, .. }
             | Action::Floor { agent, .. } => Some(agent.clone()),

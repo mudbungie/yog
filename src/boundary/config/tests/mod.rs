@@ -22,6 +22,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+mod bind;
 mod browse;
 mod files;
 mod knobs;

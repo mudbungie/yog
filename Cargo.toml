@@ -387,8 +387,9 @@ clap = { version = "4", features = ["derive"] }
 # per-agent model mark (litany bl-246f): `litany model <ws> <agent> …` writes
 # `refs/litany/model/<agent>`, a role-assignment blob resolution overlays on
 # that agent alone, and each step's `meta.json` gains `model_mark`, which rides
-# `steps_view::meta_field` unread like every other grows-only field. yog spends
-# none of the new verb here.
+# `steps_view::meta_field` unread like every other grows-only field. yog spent
+# none of the new verb until bl-2ee3, which drives it as `Action::Binding` and
+# ports its read (`config_edit::branch::model_mark`, REMOTE §9.29).
 # 0.0.23 is litany's brazen pin walking to `=0.0.26` — the parity move for the
 # post-quantum adapter above, and nothing else (bl-8cf2).
 litany = "=0.0.23"

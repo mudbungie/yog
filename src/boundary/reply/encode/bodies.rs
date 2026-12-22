@@ -44,10 +44,12 @@ pub(super) fn delivered(delivery: &crate::fan::Delivery) -> Value {
 /// lineage row's tip does. `follows` and `diverged_lineages` are the two faces
 /// of one enum: a name and `0`, or `null` and the count that held it.
 /// `workflow_mark` (bl-b680) is `null` — never absent — on the general path,
-/// matching what `follows` spells for its own absence.
+/// matching what `follows` spells for its own absence. `binding` (bl-2ee3) is
+/// the model binding in force, `null` only for a role with no entry.
 pub(super) fn governing(
     gov: &crate::config_edit::branch::GoverningConfig,
     mark: Option<&crate::config_edit::branch::workflow_mark::WorkflowMark>,
+    binding: Option<&crate::config_edit::branch::model_mark::RoleBinding>,
 ) -> Value {
     json!({
         "ok": true, "kind": "governing",
@@ -56,6 +58,7 @@ pub(super) fn governing(
         "diverged_lineages": gov.diverged_lineages(),
         "files": gov.files,
         "workflow_mark": super::super::workflow::value(mark),
+        "binding": super::super::binding::value(binding),
     })
 }
 

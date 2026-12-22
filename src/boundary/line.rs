@@ -39,6 +39,8 @@ use crate::start::{BallSpec, Prepared};
 
 mod args;
 mod balls;
+/// The §9.4 model mark's two lines (bl-2ee3), in their own family file.
+mod binding;
 mod config;
 mod fan;
 mod fork;

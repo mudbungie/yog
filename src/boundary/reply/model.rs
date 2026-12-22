@@ -255,6 +255,11 @@ pub enum Reply {
     Governing {
         config: crate::config_edit::branch::GoverningConfig,
         workflow_mark: Option<crate::config_edit::branch::workflow_mark::WorkflowMark>,
+        /// **What the conversation's model calls run on** (REMOTE §9.29,
+        /// bl-2ee3): its own model mark's four fields, or its role's entry in
+        /// this commit's `providers.yaml`, and which of the two answered.
+        /// `None` is a role the config declares no entry for.
+        binding: Option<crate::config_edit::branch::model_mark::RoleBinding>,
     },
     /// The step spine (VISION V1) — [`Rail`](super::Query::Rail)'s answer: the
     /// notches and the child cards hanging off them, unpinned. The pin is the

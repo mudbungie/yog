@@ -69,6 +69,8 @@ pub(crate) mod rows;
 /// The search reply's own address-flattening — split at the same budget.
 mod search;
 
+/// The §9.4 binding in force, on the same reply (bl-2ee3).
+mod binding;
 /// The §9.4 workflow mark's spelling on the `governing` reply (bl-b680) —
 /// its own file, beside the type-owning `wire` modules it is shaped like.
 mod workflow;

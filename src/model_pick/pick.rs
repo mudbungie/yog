@@ -144,26 +144,37 @@ impl Pick {
 /// protocol to judge, so the capability gate dissolves into the same rule with
 /// no case of its own.
 pub fn plan(providers_yaml: &str, rows: &[ProviderRow], pick: &Pick) -> Result<String, PickError> {
-    if grammar::is_unknown_row(&pick.provider, &row_names(rows)) {
+    gate(rows, &pick.provider, &pick.model)?;
+    grammar::set_role_model(providers_yaml, &pick.role, &pick.provider, &pick.model)
+        .map_err(PickError::Grammar)
+}
+
+/// **The three judgements a (row, id) pointer passes before it is written
+/// anywhere** — the row is in the table, its protocol can carry a yog turn,
+/// and the id stands as a plain scalar. Its own function since bl-2ee3,
+/// because the pointer now has two homes: the role's assignment ([`plan`]) and
+/// one conversation's model mark, and a pick refused for a workspace must be
+/// refused for a conversation in the same words.
+pub fn gate(rows: &[ProviderRow], provider: &str, model: &str) -> Result<(), PickError> {
+    if grammar::is_unknown_row(provider, &row_names(rows)) {
         return Err(PickError::UnknownProvider {
-            provider: pick.provider.clone(),
+            provider: provider.to_owned(),
         });
     }
     if let Some(why) = rows
         .iter()
-        .find(|row| row.name == pick.provider)
+        .find(|row| row.name == provider)
         .and_then(ProviderRow::tools_blocked)
     {
         return Err(PickError::Incapable {
-            provider: pick.provider.clone(),
+            provider: provider.to_owned(),
             why,
         });
     }
-    if !is_plain_id(&pick.model) {
+    if !is_plain_id(model) {
         return Err(PickError::NotAnId {
-            model: pick.model.clone(),
+            model: model.to_owned(),
         });
     }
-    grammar::set_role_model(providers_yaml, &pick.role, &pick.provider, &pick.model)
-        .map_err(PickError::Grammar)
+    Ok(())
 }

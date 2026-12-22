@@ -29,6 +29,9 @@ use std::path::Path;
 
 pub mod edit;
 pub mod follow;
+/// The §9.4 **model mark** read (bl-2ee3): the binding one conversation's
+/// model calls run on, its own mark's or its role's.
+pub mod model_mark;
 /// The §9.4 **workflow mark** read (bl-b680): which commit's `workflow.yaml`
 /// governs an agent when a standing mark on its descent overrides the tip.
 pub mod workflow_mark;

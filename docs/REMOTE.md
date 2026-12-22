@@ -7065,6 +7065,101 @@ second list would be a second placement of the same children. The content of
 what landed is the card's own `tail` — for a finished child, the last thing it
 said — so nothing is read twice and the landed file is named, never copied.
 
+### 9.29 A conversation's provider, model, effort and lane are its own (bl-2ee3)
+
+**Two new ops, one field gained on a reply in use, edition 34, and `PROTOCOL`
+does not move** — §3.2 applied, §9.24's shape exactly. A server stating an
+edition below 34 refuses `binding` and `clear-binding` in band by name and
+never writes the key; a seat greys the control on the hello's `edition`.
+
+**The ruling** (operator, 2026-12-21): provider, model, effort and options are
+*per chat, never per workspace*. §9.13 and §9.14's three writes — `model`,
+`effort`, `priority` — address a workspace and a **role**, and write the
+assignment every conversation on the lineage resolves at its next step
+(§9.12), so changing one conversation's model changed all of them. Those three
+ops and `roles` stand unchanged, as what they always were: **the workspace's
+default for a role**, which a conversation runs until it is given a binding of
+its own, and keeps following while it has none.
+
+**The mechanism is litany's model mark** (its ARCH §4.3, upstream bl-246f; at
+the pin since litany 0.0.16): `refs/litany/model/<agent>`, a blob of four
+fields overlaid on the role's entry at every step boundary. Nothing new was
+built under the wire. DESIGN §9.4 carries the server's side.
+
+**The act: `request/binding` and `request/clear-binding`**, one
+`Action::Binding { workspace, agent, binding }` on the pin/unpin precedent —
+the op token is the direction.
+
+```json
+{"op":"binding","workspace":"ws","agent":"c-1",
+ "provider":"codex","model":"gpt-5.4","effort":"high","priority":true}
+{"op":"binding","workspace":"ws","agent":"c-1",
+ "provider":"codex","model":"gpt-5.4","effort":null,"priority":false}
+{"op":"clear-binding","workspace":"ws","agent":"c-1"}
+```
+
+- **All four fields, every time.** The mark is a whole binding: a knob it
+  does not carry means *none requested*, never *keep the role's*. So there is
+  no per-field op — one would make the server copy the other three out of the
+  role's entry behind the operator's back — and a set missing `provider`,
+  `model`, `effort` or `priority` is refused naming the field rather than
+  read as *off*. A seat changing one control sends the four it is showing.
+- `effort` is `"low"`, `"medium"`, `"high"` or `null` (no level; the
+  provider's default), the `effort` op's own vocabulary and its own spelling
+  of absence. `priority` is a boolean; `false` is the provider's default lane.
+  `provider` is a row name as `reply/providers` spells it, `<row>@<client>`
+  included (§5.7).
+- **Gated as the workspace pick is, in its words** (§9.13's *they gate a
+  control, never a write* still holds for the two knobs): a provider row the
+  workspace's routing table does not have, a row whose protocol cannot carry
+  a turn, and a model id that cannot stand as a plain word each refuse before
+  anything runs. litany checks neither, so without the gate the refusal would
+  arrive as the conversation's next step dying.
+- It takes effect at the conversation's **next step boundary**, stands until
+  set again or cleared, and governs **that conversation only** — not its
+  children, whose roles have their own entries. Nothing is committed to a
+  lineage, so no other conversation's next step reads anything new.
+- The reply is the ordinary `reply/outcome`: litany's captured run. An agent
+  the workspace has not got, and a role its followed config declares no entry
+  for, come back in litany's words and precede the write. An unknown
+  workspace or conversation refuses at the chokepoint's one resolution (§8).
+- `/binding <provider> <model> <low|medium|high|off> <on|off>` and
+  `/clear-binding` on the line; both are `control` rows of `reply/help`, so a
+  seat-class client owes each a control (§9.15).
+
+**The read rides `reply/governing`, grown `binding`** — beside
+`workflow_mark`, for its reason: the governing answer is *which config
+governs this conversation*, and the model binding is part of that answer.
+
+```json
+"binding": {"role":"worker","provider":"codex","model":"gpt-5.4",
+            "effort":"high","priority":true,"marked":true}
+```
+
+The body is a `reply/roles` row (§9.14) — `role`, `provider`, `model`,
+`effort`, `priority`, spelled by the same function — with one key more:
+`marked`, `true` when the conversation's own mark answered and `false` when
+its role's entry on the resolved commit did. `effort` is the stored word or
+`null` and may be a word outside the gesture's vocabulary, exactly as a roles
+row's may. `binding` is `null` when the role has no entry there (a state
+litany refuses to step in); a reader that never heard of the key, and a server
+below edition 34 that never wrote it, are the same absence. The mark half is
+read live whatever `at` named, as `workflow_mark` is. **Derived, never
+scraped**: `config_edit::branch::model_mark` reads the same ref litany's
+resolver reads.
+
+**What a seat may choose from is already on the wire.** `request/providers`
+answers the workspace's routing table — each row's name, whether it is blocked
+and why, and whether it takes `effort` and `priority` (§9.13) — and
+`request/models` answers the model ids one named row offers. No new read.
+
+**What it does not solve.** A conversation not yet started has no id and so
+no mark: `prompt` still births it on the role's entry, and a seat that wants
+a new conversation on another binding sends `binding` once the start's
+receipt names it — before its first step if it is quick, and the role's
+entry governs that step if it is not. And the mark does not reach a
+conversation's children.
+
 ## 10. Open questions (living)
 
 - ~~The follow/streaming frame shape~~ — settled by bl-b6fa (§3): every answer

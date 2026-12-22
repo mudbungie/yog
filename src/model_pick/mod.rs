@@ -22,6 +22,9 @@
 //! the excluded shell so the scope claim the UI makes is testable, and so it
 //! has exactly one home.
 
+/// One conversation's own binding — the value litany's model mark carries
+/// (§9.4, bl-2ee3).
+pub mod binding;
 pub mod grammar;
 pub mod header;
 /// One operator choice, the three gates it passes, and the `providers.yaml`
@@ -35,6 +38,7 @@ pub mod tuning;
 #[cfg(test)]
 pub(crate) mod tests;
 
+pub use binding::Binding;
 pub use grammar::{GrammarError, RoleModel};
 pub use header::{
     ConfigPoint, ConfigTip, ModelRow, RETARGET_EXIT, RETARGET_HOVER, birth_row, conversation_row,

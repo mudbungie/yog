@@ -106,6 +106,11 @@ fn every_workspace_bearing_action_answers_with_its_name() {
             agent: "c".into(),
             config: None,
         },
+        Action::Binding {
+            workspace: WS.into(),
+            agent: "c".into(),
+            binding: None,
+        },
         Action::Fork {
             workspace: WS.into(),
             parent: "c".into(),

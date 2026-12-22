@@ -69,3 +69,15 @@
 //! frontends converge over one disk (I0). The windowed seat keeps its
 //! focus-tick entry (focus is a view and gains no spelling); this is the entry
 //! a seat with no focus needs.
+//!
+//! **The model mark is a whole binding, and one conversation's** (REMOTE
+//! §9.29, bl-2ee3). `Binding` drives `litany model`: `Some` writes
+//! `refs/litany/model/<agent>` with the provider row, the model id, the effort
+//! level and the priority lane, `None` deletes it. It carries all four every
+//! time because litany reads the mark without reference to what it replaced —
+//! a knob left off is none requested, never the role's — so a per-field
+//! gesture would have the server copy the other three out of the workspace's
+//! role unasked. It is not a `Config(Write::Pick)` with an agent: the pick
+//! commits to the lineage every conversation follows, and this commits
+//! nothing. It passes the pick's provider gates all the same, since litany
+//! judges neither the row nor the id.

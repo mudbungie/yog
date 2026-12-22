@@ -26,6 +26,8 @@ mod control;
 mod device;
 pub(crate) use crate::registry::offer::wire as offer;
 pub(crate) use device::{LOGIN, grade_of};
+/// The §9.4 model mark's two envelopes (bl-2ee3), one family file.
+pub(crate) mod binding;
 /// The two **depositing** envelopes (bl-a33d), one family file on the seam
 /// every other family here is cut on: a plain send and send-and-interrupt carry
 /// the same three fields, and the only difference is what the server does once
@@ -88,6 +90,11 @@ fn encode_action(action: &Action) -> Value {
             agent,
             config,
         } => workflow::encode(workspace, agent, config.as_deref()),
+        Action::Binding {
+            workspace,
+            agent,
+            binding: mark,
+        } => binding::encode(workspace, agent, mark.as_ref()),
         // The §8.2 `bl` family's five, each spelled in its family file
         // (bl-c2bd), one row since bl-92d3 exactly as the fan's three are.
         Action::Ball(verb) => balls::encode(verb),
@@ -183,6 +190,8 @@ pub fn decode(v: &Value) -> Result<Gesture, String> {
         })),
         // The §9.4 workflow mark's two directions (bl-b680), in its family file.
         workflow::WORKFLOW | workflow::CLEAR => workflow::decode(op.as_str(), o).map(act),
+        // The §9.4 model mark's two directions (bl-2ee3), in its family file.
+        binding::BINDING | binding::CLEAR => binding::decode(op.as_str(), o).map(act),
         // The `bl` family's five (§8.2), each in its family file.
         "close" | "assign" | "release" | "create" | "update" => {
             balls::decode(op.as_str(), o).map(act)

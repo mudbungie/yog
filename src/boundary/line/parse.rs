@@ -90,6 +90,9 @@ pub fn parse(input: &str, ctx: &Context) -> Result<Gesture, String> {
         super::workflow::WORKFLOW | super::workflow::CLEAR => {
             super::workflow::read(verb, tail, ctx)
         }
+        // The §9.4 model mark's two directions (bl-2ee3): the four fields the
+        // seat cannot supply; the clear takes none.
+        super::binding::BINDING | super::binding::CLEAR => super::binding::read(verb, tail, ctx),
         // The §8.2 `bl` family (bl-92d3), one arm at its own door exactly as
         // the fan's three are: an id typed or the focused ball's, and the two
         // authoring verbs' payloads.

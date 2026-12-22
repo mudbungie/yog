@@ -12,6 +12,7 @@ use crate::start::{BallSpec, Payload};
 use std::path::PathBuf;
 
 mod balls;
+mod binding;
 mod config;
 mod inspector;
 mod offer;

@@ -71,6 +71,11 @@ fn the_bl_family_names_its_project_and_nothing_else_does() {
             agent: "c".into(),
             config: Some("strict".into()),
         },
+        Action::Binding {
+            workspace: ws.clone(),
+            agent: "c".into(),
+            binding: None,
+        },
         Action::DeleteWorkspace {
             workspace: ws.clone(),
             typed: "n".into(),

@@ -64,6 +64,7 @@ impl Action {
             | Action::Nudge { workspace, .. }
             | Action::Retarget { workspace, .. }
             | Action::Workflow { workspace, .. }
+            | Action::Binding { workspace, .. }
             | Action::Fork { workspace, .. }
             | Action::Prepare { workspace, .. }
             | Action::DeleteWorkspace { workspace, .. }

@@ -197,11 +197,15 @@ pub fn answer(query: &Query, deps: &Deps, ui: &UiState, now_unix: i64) -> Result
         // The §9.4 workflow mark rides beside it (bl-b680), read live off the
         // agent's descent whatever `at` named: a mark is standing state now,
         // not a fact of the commit a pin selects.
+        // And the model binding in force (bl-2ee3): the conversation's own
+        // mark, or its role's entry on the commit just resolved.
         Query::Governing { at, .. } => {
+            use crate::config_edit::branch::{model_mark, workflow_mark};
+            let config = inspector::governing(snap, ws, agent, at.as_deref())?;
             return Ok(Reply::Governing {
-                config: inspector::governing(snap, ws, agent, at.as_deref())?,
-                workflow_mark: crate::config_edit::branch::workflow_mark::read(ws, agent)
-                    .map_err(|e| e.to_string())?,
+                workflow_mark: workflow_mark::read(ws, agent).map_err(|e| e.to_string())?,
+                binding: model_mark::read(ws, agent, &config.oid).map_err(|e| e.to_string())?,
+                config,
             });
         }
         // The seat's own read of its selection (REMOTE §9.4, bl-1eb0) — pure

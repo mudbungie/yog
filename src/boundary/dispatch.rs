@@ -50,7 +50,7 @@ mod resolve;
 /// gates keep (the ceiling and the confinement refusal each live in their own
 /// module and the door only names them).
 mod signin;
-use arms::{acknowledge, fork, outcome, pin, retarget, spend, staged, wrote};
+use arms::{acknowledge, bind, fork, outcome, pin, retarget, spend, staged, wrote};
 use delete_exec::{delete_agent, unmake};
 pub use deps::{Caller, Deps};
 pub use doors::{prepare, prompt};
@@ -124,6 +124,9 @@ pub fn dispatch(deps: &Deps, ui: &mut UiState, ts: &str, action: &Action) -> Res
             agent,
             config.as_deref(),
         )),
+        // The §9.4 model mark (bl-2ee3): the workflow mark's shape one fact
+        // over, behind the pick's own provider gates.
+        Action::Binding { binding, .. } => bind(deps, ts, ws, agent, binding.as_ref()),
         Action::Fork { attempt, goal, .. } => fork(deps, ts, ws, agent, attempt, goal),
         // The §8.2 `bl` family (bl-92d3): one row here, five members one level
         // down, exactly as the monitor's and the fan's route.

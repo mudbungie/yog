@@ -15,6 +15,7 @@ use super::*;
 use std::path::PathBuf;
 
 mod balls;
+mod binding;
 mod control;
 mod fan;
 mod fleet;

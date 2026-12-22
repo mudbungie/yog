@@ -49,6 +49,14 @@ pub(crate) fn rev_parse(repo: &Path, spec: &str) -> Result<Option<String>, GitTr
     )
 }
 
+/// The bytes of the blob `spec` names (`git cat-file blob`), or `None` when
+/// this repo holds no such object — a mark ref nobody wrote is the ordinary
+/// state of every agent, and a ref at something that is not a blob reads the
+/// same way, as litany's own mark readers rule.
+pub(crate) fn blob(repo: &Path, spec: &str) -> Result<Option<Vec<u8>>, GitTreeError> {
+    git_optional(repo, &["cat-file", "blob", spec])
+}
+
 /// `git diff --numstat <range>` — one `<added>\t<removed>\t<path>` row per
 /// changed file, with `-` for both counts of a binary file. Counts, not bytes:
 /// the listing of what an attempt changed must not cost the whole patch.

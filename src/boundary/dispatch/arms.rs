@@ -51,6 +51,23 @@ pub(super) fn staged(
     prepare(deps, ts, workspace, repo, payload).map(Reply::Prepared)
 }
 
+/// **One conversation's own model binding**, set or cleared (§9.4, bl-2ee3):
+/// the pick's provider gates over the workspace's rows
+/// ([`config::bind`](super::super::config::bind)), then the workspace-bound
+/// `litany model`, answered as its captured run. A body beside the table
+/// because it is two steps, and a refused gate must run nothing.
+pub(super) fn bind(
+    deps: &Deps,
+    ts: &str,
+    workspace: &std::path::Path,
+    agent: &str,
+    binding: Option<&crate::model_pick::Binding>,
+) -> Result<Reply, String> {
+    super::super::config::bind::gate(deps, workspace, binding)?;
+    let bound = deps.bound(workspace);
+    outcome(verbs::model(&bound, &deps.state_root, ts, agent, binding))
+}
+
 /// A **short verb's** answer: its captured run as a reply, or its launch
 /// failure as a refusal. A free function beside its twin [`wrote`] rather than
 /// a closure inside the table — the two fold the same shape and there is no

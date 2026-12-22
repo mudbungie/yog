@@ -75,6 +75,7 @@ fn governing(o: &Map<String, Value>) -> Result<Reply, String> {
         // never wrote is the general path), and a present value is read
         // strictly by the module that spells it.
         workflow_mark: opt_val(o, "workflow_mark", super::super::workflow::mark_of)?,
+        binding: opt_val(o, "binding", super::super::binding::binding_of)?,
     })
 }
 

@@ -147,7 +147,8 @@ pub fn encode(reply: &Reply) -> Value {
         Reply::Governing {
             config,
             workflow_mark,
-        } => governing(config, workflow_mark.as_ref()),
+            binding,
+        } => governing(config, workflow_mark.as_ref(), binding.as_ref()),
         Reply::Inbox(entries) => crate::inboxview::wire::reply(entries),
         // The seat's read of its selection (REMOTE §9.4, bl-1eb0).
         Reply::Agent(view) => super::agent::reply(view),

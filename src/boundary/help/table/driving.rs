@@ -11,8 +11,8 @@
 use crate::boundary::help::{HelpRow, Surface};
 
 /// The §8.2 conversation verbs: send, cut off, kill, sweep, prompt again,
-/// move onto the config the workspace runs now, and pin or unpin the workflow
-/// it runs under.
+/// move onto the config the workspace runs now, pin or unpin the workflow it
+/// runs under, and give it a model binding of its own or take it back.
 pub const DRIVING: &[HelpRow] = &[
     HelpRow {
         verb: "message",
@@ -120,6 +120,37 @@ pub const DRIVING: &[HelpRow] = &[
                  conversation inheriting an ancestor's mark keeps inheriting it, because the \
                  ancestor's mark is the ancestor's to clear. Takes the workspace and the \
                  conversation from the seat.",
+        surface: Surface::Control,
+    },
+    HelpRow {
+        verb: "binding",
+        usage: "/binding <provider> <model> <low|medium|high|off> <on|off>",
+        summary: "run the selected conversation, and only it, on this provider, model, effort and priority lane",
+        detail: "Gives the selected conversation its own model binding (`litany model`): the \
+                 provider row, the model id, the reasoning level (`off` asks for none) and \
+                 whether it asks the provider's priority lane. It takes effect at the \
+                 conversation's next step boundary and stands until set again or cleared. \
+                 Nothing else moves: `/model`, `/effort` and `/priority` write the workspace's \
+                 role, which every conversation without a binding of its own follows, and this \
+                 writes one conversation and no other — not its children either, whose roles \
+                 have their own entries. All four are stated every time, because the binding \
+                 replaces the role's four whole: a level or a lane left out would be turned \
+                 off, not inherited. `/governing` says what is in force and whether the \
+                 conversation's own binding or its role answered; `/providers` and `/models` \
+                 say what there is to name. A provider row the workspace does not have, a row \
+                 that cannot carry a turn, and an id that is not a plain word are each refused \
+                 before anything is written.",
+        surface: Surface::Control,
+    },
+    HelpRow {
+        verb: "clear-binding",
+        usage: "/clear-binding",
+        summary: "let the selected conversation run its role's provider, model, effort and lane again",
+        detail: "Deletes the selected conversation's own model binding (`litany model \
+                 --clear`), so from its next step boundary it runs what the workspace's config \
+                 gives its role, and follows that as it changes. Removing it deletes a \
+                 setting, never a branch. Takes the workspace and the conversation from the \
+                 seat.",
         surface: Surface::Control,
     },
 ];

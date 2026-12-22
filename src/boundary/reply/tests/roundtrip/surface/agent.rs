@@ -15,6 +15,7 @@
 use super::super::super::super::Reply;
 use crate::boundary::answer::agent::AgentView;
 use crate::config_edit::branch::GoverningConfig;
+use crate::config_edit::branch::model_mark::RoleBinding;
 use crate::config_edit::branch::workflow_mark::WorkflowMark;
 use crate::git_tree::{AgentMark, AgentState};
 use crate::nav::convs::{Doing, Flight, FlightStrip, Seat};
@@ -115,8 +116,27 @@ pub(super) fn agent() -> Vec<Reply> {
     ]
 }
 
+/// One role assignment, as the binding beside the governing commit carries it.
+fn role(
+    role: &str,
+    provider: &str,
+    model: &str,
+    effort: Option<&str>,
+    priority: bool,
+) -> crate::model_pick::RoleModel {
+    crate::model_pick::RoleModel {
+        role: role.to_owned(),
+        provider: provider.to_owned(),
+        model: model.to_owned(),
+        effort: effort.map(str::to_owned),
+        priority,
+    }
+}
+
 /// The governing answer's three arms (bl-13f9, bl-e654, bl-b680): followed
-/// with a mark, held with a mark the lineage advanced past, and unmarked.
+/// with a mark, held with a mark the lineage advanced past, and unmarked —
+/// and the binding's three beside them (bl-2ee3): the conversation's own, none
+/// to state, and its role's.
 pub(super) fn governing() -> Vec<Reply> {
     vec![
         // A standing workflow mark beside the followed tip (bl-b680): held by
@@ -133,6 +153,10 @@ pub(super) fn governing() -> Vec<Reply> {
                 oid: "d".repeat(40),
                 short_oid: "dddddddd".to_owned(),
                 lineage: Some("strict".to_owned()),
+            }),
+            binding: Some(RoleBinding {
+                row: role("worker", "codex", "gpt-5.4", Some("high"), true),
+                marked: true,
             }),
         },
         // The held case (bl-e654): diverged lineages reach the conversation,
@@ -154,6 +178,7 @@ pub(super) fn governing() -> Vec<Reply> {
                 short_oid: "eeeeeeee".to_owned(),
                 lineage: None,
             }),
+            binding: None,
         },
         // The general path: no mark anywhere on the descent, which is what
         // every unmarked conversation answers and the key the encoder writes
@@ -166,6 +191,10 @@ pub(super) fn governing() -> Vec<Reply> {
                 files: vec![],
             },
             workflow_mark: None,
+            binding: Some(RoleBinding {
+                row: role("reviewer", "anthropic", "claude-sonnet-5", None, false),
+                marked: false,
+            }),
         },
     ]
 }
