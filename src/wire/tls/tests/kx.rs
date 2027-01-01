@@ -6,11 +6,9 @@
 //! minted material — and runs in memory, one end's bytes handed to the other.
 
 use super::*;
+use rustls::NamedGroup;
 use rustls::crypto::SupportedKxGroup;
 use rustls::crypto::aws_lc_rs::kx_group::{X25519, X25519MLKEM768};
-use rustls::pki_types::ServerName;
-use rustls::{ClientConnection, NamedGroup, ServerConnection};
-use std::net::Ipv4Addr;
 
 /// A peer that offers exactly one key exchange group and nothing else.
 fn only(group: &'static dyn SupportedKxGroup) -> Arc<CryptoProvider> {
@@ -32,23 +30,8 @@ fn agreed(
     let client_m = material(tmp.path(), Role::Client, "127.0.0.1:0");
     let server = server.map_or_else(|| server_config(&server_m), |p| server_with(&server_m, p));
     let client = client.map_or_else(|| client_config(&client_m), |p| client_with(&client_m, p));
-    let name = ServerName::IpAddress(Ipv4Addr::LOCALHOST.into());
-    let mut client = ClientConnection::new(client.expect("client"), name).expect("tls");
-    let mut server = ServerConnection::new(server.expect("server")).expect("tls");
-    while client.is_handshaking() || server.is_handshaking() {
-        let mut flight = Vec::new();
-        client.write_tls(&mut flight).expect("client writes");
-        server
-            .read_tls(&mut flight.as_slice())
-            .expect("server reads");
-        server.process_new_packets().expect("server accepts");
-        let mut flight = Vec::new();
-        server.write_tls(&mut flight).expect("server writes");
-        client
-            .read_tls(&mut flight.as_slice())
-            .expect("client reads");
-        client.process_new_packets().expect("client accepts");
-    }
+    let (client, server) =
+        shake(server.expect("server"), client.expect("client")).expect("a handshake");
     let group = client
         .negotiated_key_exchange_group()
         .map(SupportedKxGroup::name);

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.118](https://github.com/mudbungie/yog/compare/v0.0.117...v0.0.118) - 2026-12-21
+
+### Changes
+
+- The conversations reply says how many agents under a row are running now [bl-b85c]
+- Text the server sends for people to read says agents, balls and command history, not the code's metaphors [bl-53a8]
+
 ## [0.0.117](https://github.com/mudbungie/yog/compare/v0.0.116...v0.0.117) - 2026-12-21
 
 ### Changes

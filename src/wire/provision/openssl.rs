@@ -11,7 +11,7 @@
 //! yog links no certificate library (AGENTS.md rule 6) — this shells to the
 //! tool an operator would use, through the crate's one command constructor.
 
-use super::{ANCHORS, CA_KEY, CURVE, DAYS, private};
+use super::{ALGORITHM, ANCHORS, CA_KEY, DAYS, private};
 use crate::git_env;
 use crate::registry::Grade;
 use crate::wire::material::Role;
@@ -41,11 +41,8 @@ pub(super) fn ca(dir: &Path) -> Result<(), String> {
         "req",
         "-x509",
         "-newkey",
-        "ec",
-        "-pkeyopt",
-        CURVE,
+        ALGORITHM,
         "-nodes",
-        "-sha256",
         "-days",
         DAYS,
         "-subj",
@@ -106,8 +103,7 @@ pub(super) fn stated_leaf(dir: &Path, cn: &str, grade: Grade) -> Result<(), Stri
 /// `SubjectPublicKeyInfo` — instead of over a key minted here. The recipe is
 /// the one above with one flag more: the request is still made with a scratch
 /// key, because `x509 -req` wants a request to read the subject from, and
-/// `-force_pubkey` then replaces what the certificate binds. That spelling is
-/// the one OpenSSL and LibreSSL both have; `x509 -new` is OpenSSL 3 alone.
+/// `-force_pubkey` then replaces what the certificate binds.
 ///
 /// The scratch key authenticates nothing and is removed whether or not the
 /// signature was made, with the rest of the scratch: a `<cn>.key` left behind
@@ -130,15 +126,8 @@ pub(super) fn offered_leaf(
 /// the SAN and EKU it was handed.
 ///
 /// **The extensions are the issuer's, and they are handed over in a file**
-/// (bl-8626). The obvious spelling — `req -addext` to put them in the request
-/// and `x509 -copy_extensions copy` to carry them across — is OpenSSL-only:
-/// macOS ships LibreSSL as `openssl`, whose `x509` has no `-copy_extensions`
-/// and refuses the whole invocation (`Unrecognized flag copy_extensions`),
-/// which is every wire test on that platform. `-extfile`/`-extensions` is the
-/// spelling both toolsets have had for decades, and it is the more honest
-/// model besides: what a certificate asserts is decided by whoever signs it,
-/// not by whoever asked. One recipe, both toolsets — never a second recipe and
-/// never a platform gate.
+/// (bl-8626), rather than put in the request and copied across: what a
+/// certificate asserts is decided by whoever signs it, not by whoever asked.
 fn issue(
     dir: &Path,
     name: &str,
@@ -156,11 +145,8 @@ fn issue(
         "req",
         "-new",
         "-newkey",
-        "ec",
-        "-pkeyopt",
-        CURVE,
+        ALGORITHM,
         "-nodes",
-        "-sha256",
         "-subj",
         subject,
         "-keyout",
@@ -178,14 +164,10 @@ fn issue(
     ]
     .map(|path| path.to_string_lossy().into_owned());
     let [ext_s, csr_s, ca, ca_key, out, public] = &paths;
-    // `-CAcreateserial`: LibreSSL's `x509` refuses to sign when the CA's
-    // serial file is absent and it was not told it may make one; OpenSSL 3
-    // accepts the flag and does the same thing. Portable, and the file is
-    // scratch.
+    // `-CAcreateserial`: the serial file is scratch, so there is never one.
     let mut sign = vec![
         "x509",
         "-req",
-        "-sha256",
         "-days",
         DAYS,
         "-extfile",

@@ -3,9 +3,49 @@
 use super::*;
 use crate::test_support::wire::{material, mint};
 use crate::wire::material::Role;
+use rustls::pki_types::ServerName;
+use rustls::{ClientConnection, ServerConnection};
+use std::net::Ipv4Addr;
 use tempfile::TempDir;
 
+mod identity;
 mod kx;
+
+/// Run one whole handshake in memory, one end's bytes handed to the other:
+/// both connections once each is done, or the refusal of whichever end refused.
+fn shake(
+    server: Arc<ServerConfig>,
+    client: Arc<ClientConfig>,
+) -> Result<(ClientConnection, ServerConnection), String> {
+    let name = ServerName::IpAddress(Ipv4Addr::LOCALHOST.into());
+    let mut client = ClientConnection::new(client, name).expect("tls");
+    let mut server = ServerConnection::new(server).expect("tls");
+    while client.is_handshaking() || server.is_handshaking() {
+        let mut flight = Vec::new();
+        while client.wants_write() {
+            client.write_tls(&mut flight).expect("client writes");
+        }
+        let mut unread = flight.as_slice();
+        while !unread.is_empty() {
+            server.read_tls(&mut unread).expect("server reads");
+            server
+                .process_new_packets()
+                .map_err(|e| format!("server refused: {e}"))?;
+        }
+        let mut flight = Vec::new();
+        while server.wants_write() {
+            server.write_tls(&mut flight).expect("server writes");
+        }
+        let mut unread = flight.as_slice();
+        while !unread.is_empty() {
+            client.read_tls(&mut unread).expect("client reads");
+            client
+                .process_new_packets()
+                .map_err(|e| format!("client refused: {e}"))?;
+        }
+    }
+    Ok((client, server))
+}
 
 /// Provisioned material builds both ends.
 #[test]

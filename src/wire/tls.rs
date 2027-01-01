@@ -22,8 +22,10 @@
 //! and ML-KEM-768 together, so a recorded session stays closed to an attacker
 //! who later breaks either one alone. Plain X25519 is still on the list behind
 //! it, because the server and its clients upgrade separately and either order
-//! must land. Certificates and their signatures are untouched: those are
-//! still classical, and that is a different change.
+//! must land.
+//!
+//! **The certificates are ML-DSA-87** (REMOTE §15.5), and the provider verifies
+//! P-256 beside it until every client has moved.
 
 use super::material::Material;
 use rustls::crypto::CryptoProvider;

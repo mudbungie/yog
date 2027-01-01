@@ -42,8 +42,9 @@ Two things must exist **on the box yog runs on**, because yog execs them:
 
 - `git` — every workspace read and every act is git (`src/git_env.rs` is the
   crate's one fork);
-- `openssl` — the wire mint the server's own boot performs when a box holds no
-  certificates. Without it a fresh root comes up with no listener, and the
+- `openssl` **3.5 or newer** — the wire mint the server's own boot performs when
+  a box holds no certificates. The certificates are ML-DSA-87, which an older
+  OpenSSL, and the LibreSSL macOS ships as `openssl`, cannot make. Without it a fresh root comes up with no listener, and the
   refusal says so on stderr.
 
 Then `yog` boots the server and parks (see "Running"), and a **seat** — the

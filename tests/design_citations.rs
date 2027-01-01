@@ -135,7 +135,8 @@ const FOREIGN: &[&str] = &[
     // other foreign key. §15.4 joins them (bl-7a14): what the offer retires.
     // DESIGN §15 is the retired implementation epic and has no subsections,
     // which the sibling test keeps honest.
-    "15.1", "15.2", "15.3", "15.4",
+    // §15.5: the certificates' algorithm, and its rollout.
+    "15.1", "15.2", "15.3", "15.4", "15.5",
     // REMOTE.md's §5.4 — the thrall and the local execution corpus, and since
     // bl-dfce the home of the ruling that the compactor's procedure pair is an
     // server act yog answers itself. Cited "REMOTE §5.4" like the rest; DESIGN

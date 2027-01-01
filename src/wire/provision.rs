@@ -79,9 +79,10 @@ pub const LOOPBACK: &str = "127.0.0.1";
 pub const PORT: &str = "7737";
 /// How long a minted certificate is good for.
 pub(super) const DAYS: &str = "825";
-/// P-256 rather than RSA: a mint runs on a desktop launch, and four EC keygens
-/// are milliseconds where four RSA ones are a second.
-pub(super) const CURVE: &str = "ec_paramgen_curve:P-256";
+/// **The one signature algorithm this wire is minted in** (REMOTE §15.5): the
+/// CA and every leaf. ML-DSA-87 is post-quantum, and `openssl` spells it from
+/// 3.5 on — an older tool, or macOS's LibreSSL, refuses the mint by name.
+pub(super) const ALGORITHM: &str = "ML-DSA-87";
 
 /// Mint whatever `dir` is missing, taking the address it already names — the
 /// boot's call, and idempotent by construction. A box provisioned by an
@@ -98,8 +99,9 @@ pub fn ensure(dir: &Path) -> Result<(), String> {
 }
 
 /// [`ensure`] against a stated address, optionally rotating. `force` deletes
-/// every artifact first, which is what makes a rotation a rotation: the CA that
-/// issued the old leaves is gone, so nothing holding one connects again.
+/// the address and every certificate and key first ([`clear`]), which is what
+/// makes a rotation a rotation: the CA that issued the old leaves is gone, so
+/// nothing holding one connects again.
 ///
 /// `also` is **every further host the box answers to** (bl-52f4, REMOTE
 /// §15.3). It feeds two facts: the server leaf's SAN — the spellings a client
@@ -111,9 +113,7 @@ pub fn mint(dir: &Path, address: &str, also: &[String], force: bool) -> Result<(
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     private(dir, 0o700);
     if force {
-        for name in artifacts() {
-            let _ = std::fs::remove_file(dir.join(name));
-        }
+        clear(dir);
     }
     let ca_key = dir.join(CA_KEY);
     // A CA is minted only when BOTH halves are absent. A box holding `ca.pem`
@@ -138,8 +138,7 @@ pub fn mint(dir: &Path, address: &str, also: &[String], force: bool) -> Result<(
     Ok(())
 }
 
-/// Every file a mint writes — the rotation's delete list, and the summary a
-/// caller prints.
+/// Every file a mint writes — the summary a caller prints.
 pub fn artifacts() -> Vec<String> {
     let mut names = vec![ANCHORS.to_owned(), CA_KEY.to_owned(), ADDRESS.to_owned()];
     for role in LEAVES {
@@ -148,6 +147,21 @@ pub fn artifacts() -> Vec<String> {
         names.push(format!("{leaf}.key"));
     }
     names
+}
+
+/// The rotation's delete: the address, and every certificate and key directly in
+/// `dir` — the leaves issued to other boxes with the box's own. All of them
+/// hang from the CA being replaced, so none is worth keeping, and one left
+/// behind would spend its name ([`admissible`]) on a certificate that
+/// authenticates nobody. `workspaces/` is other servers' material and stays.
+fn clear(dir: &Path) {
+    let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    for path in entries.map(|entry| entry.path()) {
+        let dead = path.extension().is_some_and(|e| e == "pem" || e == "key");
+        if dead || path.ends_with(ADDRESS) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 /// The address `dir` already names, if it names one — the first line of the

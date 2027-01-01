@@ -49,9 +49,9 @@ id is cited, the path to the ruling is not narrated.
    both ends offer and prefer the hybrid group `X25519MLKEM768` — X25519 and
    ML-KEM-768 together, so traffic recorded today stays closed to a later
    quantum attacker — and fall back to plain X25519 with a peer that has
-   nothing newer, because the server and its clients upgrade separately. The
-   certificates and their signatures are still classical; no fix for those
-   exists yet.
+   nothing newer, because the server and its clients upgrade separately. **Its
+   certificates are ML-DSA-87** *(operator ruling 2026-12-31)*, by the rollout
+   in §15.5.
 4. **Bootstrapping is by offer** *(operator ruling 2026-11-11, §15; this
    clause read "explicitly out-of-channel … no enrollment, pairing, or account
    protocol in the channel, ever" until then)*. A new device is offered by an
@@ -7901,7 +7901,7 @@ refuses, ahead of the code, a box with no CA key and an address whose port is
 `0` — a request only the listener learns the answer to names no host.
 
 **2. The new device claims it, with a key it made.** The device generates its
-own P-256 key pair and POSTs the public half, as PEM, to the URL — the body
+own ML-DSA-87 key pair and POSTs the public half, as PEM, to the URL — the body
 is the one JSON object `{"public_key": "<PEM SubjectPublicKeyInfo>"}`. The server
 finds the open offer, signs a leaf for that public key under the offered name
 and grade, marks the offer **claimed**, and answers one JSON object:
@@ -7917,20 +7917,21 @@ and grade, marks the offer **claimed**, and answers one JSON object:
 The private key never leaves the device. A code that is unknown, expired or
 already claimed answers the same `404` with no body: a claim is single-use, and
 which of the three it was is not said to a stranger. A body that is not that
-object, and a key that is not P-256, answer the same `404` and spend nothing.
+object, and a key of any algorithm but ML-DSA-87 or, until §15.5's last step,
+P-256, answer the same `404` and spend nothing.
 
 *(As built, bl-9ea6.)* The leaf is the one `WIRE_LEAF` mints — the same
 subject (a foot's carries `OU=foot`), `DNS:<name>` and `clientAuth` — signed
 by the one `openssl` recipe with one flag more: `x509 -req … -force_pubkey`
-over a request made with a scratch key that is then deleted. That spelling
-rather than `x509 -new`, because OpenSSL and LibreSSL both have it. The
-device's PEM is read to DER once; that DER is judged, re-encoded for the tool,
-and hashed for the word, so no second parser reads the device's own text.
+over a request made with a scratch key that is then deleted. The device's PEM
+is read to DER once; that DER is judged, re-encoded for the tool, and hashed
+for the word, so no second parser reads the device's own text.
 
 **3. Both ends show one confirmation word.** It is the first six characters, in
 the code's own alphabet, of SHA-256 over the device's public key (DER) followed
 by the CA certificate (DER). Exactly: the public key is the DER
-`SubjectPublicKeyInfo` (91 bytes for P-256) and the certificate is the DER of
+`SubjectPublicKeyInfo` (2614 bytes for ML-DSA-87, 91 for P-256) and the
+certificate is the DER of
 the first `CERTIFICATE` block of `ca`; the digest's first thirty bits are read
 five at a time, most significant first, each as an index into the alphabet.
 `src/registry/offer/tests.rs` pins it with a vector — a public key and a CA
@@ -8108,3 +8109,53 @@ with the punch. Two things this section did not foresee:
   the CA — and every refusal that named `/enroll` names that file instead. A
   gesture for it is open, and is not this section's to add.
 
+### 15.5 The certificates are ML-DSA-87, and how a deployment gets there
+
+*(Operator ruling 2026-12-31.)* The wire was minted in ECDSA P-256. An
+ECDSA signature gives away the public key that made it, so any one leaf reveals
+the CA's; whoever can then break a 256-bit curve signs themselves a client
+certificate and is an operator. ML-DSA-87 is the
+post-quantum signature standard's strongest parameter set. It is **one constant
+and no setting** (`provision::ALGORITHM`): the CA, every leaf and every device
+key are the same algorithm.
+
+- **The stack verifies it.** `src/wire/tls/tests/identity.rs` completes mutual
+  TLS with an ML-DSA-87 CA, server leaf and client key, under a provider that
+  can verify nothing else. Every client on rustls' `aws-lc-rs` provider can
+  already do its half, whatever algorithm its own key is.
+- **A device's private key is 32 random bytes** in the PKCS#8 seed form (RFC
+  9881), and the TLS stack derives the public half from them, so making one
+  links no crate.
+- **The mint needs OpenSSL 3.5 or newer.** An older `openssl`, and the LibreSSL
+  macOS ships under that name, refuse the algorithm by name; the server then
+  boots with no listener and says so. The container image carries 3.5.
+- **It is bigger.** A certificate is about 7.5 KB where a P-256 one was 400
+  bytes, and a registration request is about 3.7 KB, inside the door's 8 KiB.
+
+**The rollout, in the order that strands nobody.** A CA is replaced by one act
+and distrusts every leaf under the old one, so everything that can move before
+it does.
+
+1. **The server learns the algorithm**: the door signs for an ML-DSA-87 key or a
+   P-256 one, the mint founds ML-DSA-87, and the wire still verifies both. A box
+   already provisioned keeps its P-256 CA and serves every client it served.
+2. **Then the clients**: the seat, the foot and the phone make ML-DSA-87 keys
+   when they register. After step 1, because a door from before it answers such
+   a key `404`.
+3. **Each server rotates**: copy its wire directory aside, then
+   `FORCE=1 WIRE_HOST=<every host its address file names> yog wire-certs`. This
+   deletes every certificate and key in the directory, not only the box's own,
+   so each name may be issued again. Registrations are by name and survive.
+4. **Each client is given a leaf under the new CA, before the server is
+   restarted**: `WIRE_LEAF=<its own name> yog wire-certs`, with `WIRE_FOOT=1`
+   for a foot, carried to that box with the new `ca.pem`. An edge that verifies
+   the wire against a copy of the CA (§15.2) is given the new one.
+5. **The server restarts**, which is when it starts presenting the new leaf and
+   trusting the new CA. A device no leaf can be carried to then registers by
+   offer, under a **new** name, because `offer` refuses a registered one.
+   Restoring the copied directory and the clients' old files, and restarting,
+   undoes steps 3 to 5.
+6. **Last, the wire refuses P-256.** The provider verifies ML-DSA-87 and nothing
+   else, and the door drops its P-256 row. It is delivered only once every
+   server and client has done the steps above: a P-256 server under that build
+   refuses its every client.

@@ -1,6 +1,7 @@
 //! The mint: what a box with nothing gets, what a box with something keeps,
 //! and what a rotation costs.
 
+mod algorithm;
 mod hosts;
 mod issue;
 
@@ -23,9 +24,8 @@ fn provisioned(dir: &Path) -> Vec<Material> {
         .collect()
 }
 
-/// What `openssl` says about a certificate, whitespace-squeezed so the one
-/// difference between OpenSSL 3 and the LibreSSL macOS ships as `openssl`
-/// — `CN = x` against `CN=x` — is not a platform gate.
+/// What `openssl` says about a certificate, whitespace-squeezed so a version's
+/// `CN = x` against another's `CN=x` is not a gate.
 pub(super) fn described(pem: &Path, args: &[&str]) -> String {
     let mut argv = vec!["x509", "-noout", "-in"];
     let path = pem.to_string_lossy().into_owned();

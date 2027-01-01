@@ -42,5 +42,9 @@ jobs:
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      # The wire's mint needs OpenSSL 3.5; macOS's own `openssl` is LibreSSL.
+      - run: |
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          "$(brew --prefix openssl@3)/bin/openssl" version
       - run: cargo build --locked
       - run: make test

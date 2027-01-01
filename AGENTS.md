@@ -120,7 +120,8 @@ recorded verbatim in the rule — read it before assuming a rule is absolute.**
    accepted price. `aws-lc-sys` compiles its own vendored source into the
    binary, so nothing is linked from the system and the single static binary
    survives; that is the difference from the two crates still banned below.
-   Certificates and signatures are untouched and still classical. The second
+   Certificates are ML-DSA-87 (REMOTE §15.5), which the same provider verifies.
+   The second
    condition stands: **no `tokio` and no `rcgen`**: the
    listener is synchronous `std::net` (rule 8 stays vacuous — do not add tokio
    to satisfy it), and certificates are minted by shelling to `openssl`

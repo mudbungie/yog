@@ -28,6 +28,63 @@ pub(crate) fn mint(dir: &Path) {
     crate::wire::provision::mint(dir, EPHEMERAL, &[], false).expect("the wire mint runs");
 }
 
+/// **A trust root of a stated algorithm** — `newkey` is what `openssl` takes
+/// after `-newkey` — holding what a server presents and what signs a client's
+/// leaf. The shipping recipe states one algorithm; this is how a test stands up
+/// a peer on the other side of a change of it.
+pub(crate) fn rooted(dir: &Path, newkey: &[&str]) {
+    let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
+    let run = |args: &[&str]| {
+        let openssl = Path::new("openssl");
+        let out = crate::git_env::output(crate::git_env::command(openssl).args(args));
+        let out = out.expect("openssl");
+        assert!(
+            out.status.success(),
+            "openssl {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    let request = [["req", "-nodes", "-newkey"].as_slice(), newkey].concat();
+    let (ca, ca_key, leaf, key) = (
+        at(ANCHORS),
+        at("ca.key"),
+        at("server.pem"),
+        at("server.key"),
+    );
+    let root = [
+        "-x509",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=yog-ca",
+        "-keyout",
+        &ca_key,
+        "-out",
+        &ca,
+    ];
+    run(&[request.as_slice(), &root].concat());
+    let signed = [
+        "-x509",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=yog-server",
+        "-CA",
+        &ca,
+        "-CAkey",
+        &ca_key,
+        "-addext",
+        "subjectAltName=IP:127.0.0.1",
+        "-addext",
+        "basicConstraints=critical,CA:FALSE",
+        "-keyout",
+        &key,
+        "-out",
+        &leaf,
+    ];
+    run(&[request.as_slice(), &signed].concat());
+}
+
 /// The material for `role` in `dir`, aimed at `address` — the read
 /// [`crate::wire::material::read`] performs, with the bound port substituted in
 /// (the file says `:0`, and only the listener knows what that became).
@@ -52,8 +109,30 @@ pub(crate) struct Device {
 }
 
 impl Device {
-    /// A fresh P-256 pair.
+    /// A fresh ML-DSA-87 pair, made as the clients make it: 32 random bytes
+    /// are the whole private key, and the TLS stack derives the public half.
     pub(crate) fn new() -> Self {
+        use ring::rand::SecureRandom;
+        let mut pkcs8 = vec![
+            0x30, 0x34, 0x02, 0x01, 0x00, 0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65,
+            0x03, 0x04, 0x03, 0x13, 0x04, 0x22, 0x80, 0x20,
+        ];
+        let mut seed = [0u8; 32];
+        ring::rand::SystemRandom::new()
+            .fill(&mut seed)
+            .expect("randomness");
+        pkcs8.extend(seed);
+        let key = rustls::pki_types::PrivateKeyDer::Pkcs8(pkcs8.clone().into());
+        let public = rustls::crypto::aws_lc_rs::sign::any_supported_type(&key)
+            .expect("the key just made")
+            .public_key()
+            .expect("its public half")
+            .to_vec();
+        Self { pkcs8, public }
+    }
+
+    /// A fresh P-256 pair — a client from before ML-DSA.
+    pub(crate) fn p256() -> Self {
         use ring::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, KeyPair};
         let rng = ring::rand::SystemRandom::new();
         let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng)

@@ -20,6 +20,13 @@ INSTALL_STAMP  := $(INSTALL_BIN)/.yog.commit
 CARGO_TARGET_DIR ?= target
 export CARGO_TARGET_DIR
 
+# The suite signs ML-DSA certificates, which needs OpenSSL 3.5. The builder
+# image keeps one off PATH beside its distribution's 3.0; take it where it
+# exists, and leave every other box's PATH alone.
+ifneq ($(wildcard /opt/openssl-3.5/bin/openssl),)
+export PATH := /opt/openssl-3.5/bin:$(PATH)
+endif
+
 # The runtime world this box's server holds: the SAME root yog itself resolves
 # for `$XDG_DATA_HOME/yog` (`yog_data_root`, src/xdg/mod.rs — the env var if
 # set, else `~/.local/share`). Only `WIRE_DIR` below derives from it now; the
