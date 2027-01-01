@@ -90,6 +90,8 @@ fn write_shims(bin: &Path) {
     // The registry, answering body-then-status as `curl -w '\n%{http_code}'`
     // does — because "this package publishes nothing yet" and "this package
     // refuses you" want opposite responses and only the status separates them.
+    // It lists tags only when asked for the whole list: the real one answers a
+    // bare request with the first hundred and no newer release.
     shim(
         bin,
         "curl",
@@ -99,7 +101,7 @@ fn write_shims(bin: &Path) {
                *'/token?'*)\n\
                  if [ -f \"$BOX/token.json\" ]; then cat \"$BOX/token.json\"; printf '\\n200'\n\
                  else printf '\\n401'; fi; exit 0 ;;\n\
-               */tags/list)\n\
+               *'/tags/list?n=1000')\n\
                  if [ -f \"$BOX/tags-status\" ]; then \
                    printf '\\n%s' \"$(cat \"$BOX/tags-status\")\"; exit 0; fi\n\
                  if [ -f \"$BOX/tags.json\" ]; then cat \"$BOX/tags.json\"; printf '\\n200'\n\

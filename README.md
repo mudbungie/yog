@@ -705,6 +705,12 @@ next one and every box picks it up on its own next pass.
 Where a refusal shows up: `systemctl --user list-units --failed`, and
 `journalctl --user -u yog-reconcile`.
 
+**The updater does not update itself.** It moves the server's image and nothing
+else: `~/.local/bin/yog-reconcile`, the `verify.sh` beside it and the two units
+stay whatever the last `make deploy` copied there. A fix to any of them reaches a
+box by `make deploy`, or by hand — `scp scripts/deploy/reconcile.sh
+<box>:.local/bin/yog-reconcile` — and a release alone never carries it.
+
 What gets seated is two units, two scripts and one file (`scripts/deploy/`):
 
 | | |

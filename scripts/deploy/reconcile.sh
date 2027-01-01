@@ -125,7 +125,9 @@ token=$(body_of "$answer" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
   public visibility, or seat this box by hand from a checkout
   (make deploy HOST=<this box>), which needs no registry at all."
 
-answer=$(ask -H "Authorization: Bearer $token" "https://$REGISTRY/v2/$REPOSITORY/tags/list")
+# `n=1000`: unasked, the registry lists a hundred tags and stops, so the
+# hundredth release would be the last one any box ever saw.
+answer=$(ask -H "Authorization: Bearer $token" "https://$REGISTRY/v2/$REPOSITORY/tags/list?n=1000")
 status=$(status_of "$answer")
 case $status in
     200) ;;
