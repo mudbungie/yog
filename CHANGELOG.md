@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.120](https://github.com/mudbungie/yog/compare/v0.0.119...v0.0.120) - 2027-01-01
+
+### Changes
+
+- the pins step to litany =0.0.24, brazen =0.0.27, ingested from the registry
+
 ## [0.0.119](https://github.com/mudbungie/yog/compare/v0.0.118...v0.0.119) - 2026-12-31
 
 ### Changes

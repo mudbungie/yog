@@ -1186,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "yog"
-version = "0.0.119"
+version = "0.0.120"
 dependencies = [
  "balls",
  "brazen",
