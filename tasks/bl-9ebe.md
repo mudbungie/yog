@@ -2,6 +2,7 @@
 title = "deploy: the reconciler reads only the first hundred image tags, so a box stops upgrading at the hundredth release"
 created = 1798781683
 updated = 1798781683
+claimant = "Snobby"
 priority = 1
 root_commit = "4dca48efee9e480f122f613931435d280a6ddedf"
 tags = ["deploy"]
