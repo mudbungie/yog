@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.121](https://github.com/mudbungie/yog/compare/v0.0.120...v0.0.121) - 2027-01-01
+
+### Changes
+
+- refuse P-256 — the provider verifies ML-DSA-87 and nothing else (HOLD: deliver only after REMOTE 15.5 steps 1-5) [bl-edb8]
+
 ## [0.0.120](https://github.com/mudbungie/yog/compare/v0.0.119...v0.0.120) - 2027-01-01
 
 ### Changes
