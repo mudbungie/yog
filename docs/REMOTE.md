@@ -7917,8 +7917,8 @@ and grade, marks the offer **claimed**, and answers one JSON object:
 The private key never leaves the device. A code that is unknown, expired or
 already claimed answers the same `404` with no body: a claim is single-use, and
 which of the three it was is not said to a stranger. A body that is not that
-object, and a key of any algorithm but ML-DSA-87 or, until §15.5's last step,
-P-256, answer the same `404` and spend nothing.
+object, and a key of any algorithm but ML-DSA-87, answer the same `404` and
+spend nothing.
 
 *(As built, bl-9ea6.)* The leaf is the one `WIRE_LEAF` mints — the same
 subject (a foot's carries `OU=foot`), `DNS:<name>` and `clientAuth` — signed
@@ -7930,8 +7930,7 @@ for the word, so no second parser reads the device's own text.
 **3. Both ends show one confirmation word.** It is the first six characters, in
 the code's own alphabet, of SHA-256 over the device's public key (DER) followed
 by the CA certificate (DER). Exactly: the public key is the DER
-`SubjectPublicKeyInfo` (2614 bytes for ML-DSA-87, 91 for P-256) and the
-certificate is the DER of
+`SubjectPublicKeyInfo` (2614 bytes) and the certificate is the DER of
 the first `CERTIFICATE` block of `ca`; the digest's first thirty bits are read
 five at a time, most significant first, each as an index into the alphabet.
 `src/registry/offer/tests.rs` pins it with a vector — a public key and a CA
@@ -8119,9 +8118,12 @@ post-quantum signature standard's strongest parameter set. It is **one constant
 and no setting** (`provision::ALGORITHM`): the CA, every leaf and every device
 key are the same algorithm.
 
-- **The stack verifies it.** `src/wire/tls/tests/identity.rs` completes mutual
-  TLS with an ML-DSA-87 CA, server leaf and client key, under a provider that
-  can verify nothing else. Every client on rustls' `aws-lc-rs` provider can
+- **The stack verifies it, and refuses the old one.** The provider both ends
+  are built from verifies ML-DSA-87 and nothing else.
+  `src/wire/tls/tests/identity.rs` completes mutual TLS under it with an
+  ML-DSA-87 CA, server leaf and client key, and proves a P-256 CA and a P-256
+  server refused. A client whose own key is P-256 has nothing it may present, so
+  it is a peer with no certificate and reaches only the door (§15.2). Every client on rustls' `aws-lc-rs` provider can
   already do its half, whatever algorithm its own key is.
 - **A device's private key is 32 random bytes** in the PKCS#8 seed form (RFC
   9881), and the TLS stack derives the public half from them, so making one
@@ -8155,7 +8157,7 @@ it does.
    offer, under a **new** name, because `offer` refuses a registered one.
    Restoring the copied directory and the clients' old files, and restarting,
    undoes steps 3 to 5.
-6. **Last, the wire refuses P-256.** The provider verifies ML-DSA-87 and nothing
-   else, and the door drops its P-256 row. It is delivered only once every
-   server and client has done the steps above: a P-256 server under that build
-   refuses its every client.
+6. **Last, the wire refuses P-256**, which is what this build does: the provider
+   verifies nothing but ML-DSA-87, and the door signs for nothing else. A server
+   takes this build only once it and every client have done the steps above: on
+   a P-256 trust root it refuses its every client.

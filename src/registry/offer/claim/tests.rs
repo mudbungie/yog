@@ -46,7 +46,6 @@ fn a_claim_answers_a_leaf_signed_for_the_devices_own_key() {
     for (grade, device) in [
         (Grade::Operator, Device::new()),
         (Grade::Foot, Device::new()),
-        (Grade::Operator, Device::p256()),
     ] {
         let (_tmp, wire, root) = offered(grade);
         let answer = claim(&root, &wire, 5, CODE, &device.body()).expect("claimed");
@@ -94,24 +93,23 @@ fn a_claim_answers_a_leaf_signed_for_the_devices_own_key() {
     }
 }
 
-/// Every body that is not `{"public_key": "<PEM>"}` over a key the door signs
-/// for is the same refusal, and none of them spends the code.
+/// Every body that is not `{"public_key": "<PEM>"}` over an ML-DSA-87 key is the
+/// same refusal — a sound P-256 key among them — and none of them spends the
+/// code.
 #[test]
 fn a_body_that_is_not_an_accepted_public_key_claims_nothing() {
     let (_tmp, wire, root) = offered(Grade::Operator);
     let pem = |der: &[u8]| json!({ "public_key": provision::pem::public_key(der) }).to_string();
-    let short = pem(&P256);
+    let p256 = pem(&Device::p256().public);
     let cut = pem(&MLDSA87);
-    let other_curve = pem(&[0x30u8; 91]);
     let other_module = pem(&[0x30u8; 2614]);
     for body in [
         "not json",
         "{}",
         r#"{"public_key": 7}"#,
         r#"{"public_key": "not pem"}"#,
-        short.as_str(),
+        p256.as_str(),
         cut.as_str(),
-        other_curve.as_str(),
         other_module.as_str(),
     ] {
         assert_eq!(
@@ -126,15 +124,16 @@ fn a_body_that_is_not_an_accepted_public_key_claims_nothing() {
     );
 }
 
-/// A key `openssl` will not sign for — the right shape, a point on no curve —
-/// puts the offer back, so the device's next request can still claim it.
+/// A signature that fails — here for want of the CA's key — puts the offer
+/// back, so the device's next request can still claim it.
 #[test]
-fn a_key_that_cannot_be_signed_for_restores_the_offer() {
+fn a_signature_that_fails_restores_the_offer() {
     let (_tmp, wire, root) = offered(Grade::Operator);
-    let mut off_curve = P256.to_vec();
-    off_curve.extend([0xffu8; 64]);
-    let body = json!({ "public_key": provision::pem::public_key(&off_curve) }).to_string();
-    assert_eq!(claim(&root, &wire, 5, CODE, body.as_bytes()), None);
+    let (key, aside) = (wire.join("ca.key"), wire.join("aside"));
+    std::fs::rename(&key, &aside).expect("aside");
+    let body = Device::new().body();
+    assert_eq!(claim(&root, &wire, 5, CODE, &body), None);
+    std::fs::rename(&aside, &key).expect("back");
     assert!(!store::held(
         &root,
         &Client::parse("phone").expect("identity")
@@ -144,7 +143,7 @@ fn a_key_that_cannot_be_signed_for_restores_the_offer() {
         !wire.join("phone.key").exists(),
         "and no scratch key is left"
     );
-    assert!(claim(&root, &wire, 5, CODE, &Device::new().body()).is_some());
+    assert!(claim(&root, &wire, 5, CODE, &body).is_some());
 }
 
 /// An unknown code and an expired one answer what a spent one answers.

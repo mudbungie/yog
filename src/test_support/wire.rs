@@ -131,7 +131,7 @@ impl Device {
         Self { pkcs8, public }
     }
 
-    /// A fresh P-256 pair — a client from before ML-DSA.
+    /// A fresh P-256 pair — a client from before ML-DSA, which the wire refuses.
     pub(crate) fn p256() -> Self {
         use ring::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, KeyPair};
         let rng = ring::rand::SystemRandom::new();
@@ -141,10 +141,12 @@ impl Device {
             .to_vec();
         let pair = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &pkcs8, &rng)
             .expect("the pair just made");
-        // The prefix ends in the point's own leading `04`, which ring's
-        // encoding of the point also carries — so all but that last byte.
-        let prefix = &crate::registry::offer::claim::P256[..26];
-        let public = [prefix, pair.public_key().as_ref()].concat();
+        // `id-ecPublicKey` on `prime256v1`, up to the point.
+        let prefix = [
+            0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06,
+            0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00,
+        ];
+        let public = [&prefix, pair.public_key().as_ref()].concat();
         Self { pkcs8, public }
     }
 

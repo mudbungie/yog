@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.119](https://github.com/mudbungie/yog/compare/v0.0.118...v0.0.119) - 2026-12-31
+
+### Changes
+
+- the reconciler reads only the first hundred image tags, so a box stops upgrading at the hundredth release [bl-9ebe]
+- the mint founds ML-DSA-87 and the registration door signs for it; P-256 clients keep working [bl-895e]
+
 ## [0.0.118](https://github.com/mudbungie/yog/compare/v0.0.117...v0.0.118) - 2026-12-21
 
 ### Changes

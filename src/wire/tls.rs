@@ -24,14 +24,17 @@
 //! it, because the server and its clients upgrade separately and either order
 //! must land.
 //!
-//! **The certificates are ML-DSA-87** (REMOTE §15.5), and the provider verifies
-//! P-256 beside it until every client has moved.
+//! **The certificates are ML-DSA-87 and nothing else is one** (REMOTE §15.5):
+//! [`provider`] can verify no other signature. A certificate signed with another
+//! is refused in the handshake by either end; a client whose own key is another
+//! kind finds nothing it may present, so it is a peer with no certificate and
+//! reaches the registration door at most.
 
 use super::material::Material;
-use rustls::crypto::CryptoProvider;
+use rustls::crypto::{CryptoProvider, WebPkiSupportedAlgorithms};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
-use rustls::{ClientConfig, RootCertStore, ServerConfig};
+use rustls::{ClientConfig, RootCertStore, ServerConfig, SignatureScheme};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -50,9 +53,23 @@ pub fn server_config(m: &Material) -> Result<Arc<ServerConfig>, String> {
 }
 
 /// The one provider both ends are built from: `aws-lc-rs`, whose default key
-/// exchange groups are `X25519MLKEM768` first and plain X25519 after it.
+/// exchange groups are `X25519MLKEM768` first and plain X25519 after it, cut
+/// down to the one signature algorithm it verifies.
 pub(crate) fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+    let whole = rustls::crypto::aws_lc_rs::default_provider();
+    let mapping = whole
+        .signature_verification_algorithms
+        .mapping
+        .chunks(1)
+        .find(|row| row.iter().any(|(s, _)| *s == SignatureScheme::ML_DSA_87))
+        .unwrap_or_default();
+    Arc::new(CryptoProvider {
+        signature_verification_algorithms: WebPkiSupportedAlgorithms {
+            all: mapping.first().map_or(&[], |(_, algorithms)| *algorithms),
+            mapping,
+        },
+        ..whole
+    })
 }
 
 /// [`server_config`] over a given provider — the seam a test uses to stand up
