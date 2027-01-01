@@ -1,7 +1,8 @@
 +++
 title = "wire: refuse P-256 — the provider verifies ML-DSA-87 and nothing else (HOLD: deliver only after REMOTE 15.5 steps 1-5)"
 created = 1798781419
-updated = 1798781570
+updated = 1798781779
+claimant = "Snobby"
 priority = 2
 root_commit = "4dca48efee9e480f122f613931435d280a6ddedf"
 tags = ["security"]
