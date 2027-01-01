@@ -122,9 +122,9 @@ dependencies = [
 
 [[package]]
 name = "brazen"
-version = "0.0.26"
+version = "0.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "995c1775d692364b62106ed276d3f78561f708b1df64e5e45be724d7ec740c4a"
+checksum = "2e70a4280164e1c750f833476edaca06bd76d3f8c58190a5098ac5b73cc9aa0c"
 dependencies = [
  "base64",
  "libc",
@@ -498,9 +498,9 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litany"
-version = "0.0.23"
+version = "0.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6a1f86d171e8aae3883a43f34e26682d1926f71b23386ff8f706e928200d592"
+checksum = "c12b28143beefe7059e269123d0453aab3b6d212f8e546e56745be8583dec2ed"
 dependencies = [
  "brazen",
  "chrono",
@@ -1186,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "yog"
-version = "0.0.119"
+version = "0.0.120"
 dependencies = [
  "balls",
  "brazen",

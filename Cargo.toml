@@ -1,6 +1,6 @@
 [package]
 name = "yog"
-version = "0.0.119"
+version = "0.0.120"
 edition = "2024"
 description = "yog: the standalone server for litany loops — the world, the balls and the conversations, behind one wire"
 license = "MIT"
@@ -163,7 +163,7 @@ balls = "=0.5.13"
 # `prefer-post-quantum`, so every outbound model call offers the hybrid
 # `X25519MLKEM768` first and still lands with an X25519-only peer. rustls'
 # `ring` feature leaves the graph with it (bl-8cf2). yog calls nothing new.
-brazen = { version = "=0.0.26", features = ["native-host"] }
+brazen = { version = "=0.0.27", features = ["native-host"] }
 clap = { version = "4", features = ["derive"] }
 # The embedded agent harness (DESIGN §16.7 W11): the multiplex arm `yog litany
 # <argv…>` reproduces litany's own thin exec binding over `litany::cmd`, and the
@@ -392,7 +392,7 @@ clap = { version = "4", features = ["derive"] }
 # ports its read (`config_edit::branch::model_mark`, REMOTE §9.29).
 # 0.0.23 is litany's brazen pin walking to `=0.0.26` — the parity move for the
 # post-quantum adapter above, and nothing else (bl-8cf2).
-litany = "=0.0.23"
+litany = "=0.0.24"
 libc = "0.2"
 notify = "6"
 # The REMOTE §9.5 wire's TLS (bl-b6fa, approved by operator ruling 2026-08-13).
